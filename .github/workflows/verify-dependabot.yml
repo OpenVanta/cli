@@ -161,7 +161,13 @@ jobs:
           ARTIFACT_ID: ${{ steps.upload-new.outputs.artifact-id || steps.upload-old.outputs.artifact-id }}
           ARTIFACT_DIGEST: ${{ steps.upload-new.outputs.artifact-digest || steps.upload-old.outputs.artifact-digest }}
         run: |
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT_NAME" --dir "$RUNNER_TEMP/restored"
+          for attempt in 1 2 3 4; do
+            if gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT_NAME" --dir "$RUNNER_TEMP/restored"; then
+              break
+            fi
+            test "$attempt" -lt 4
+            sleep 3
+          done
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" > "$RUNNER_TEMP/artifact-metadata.json"
           python3 - <<'PY'
           import datetime, hashlib, json, os, pathlib, re
