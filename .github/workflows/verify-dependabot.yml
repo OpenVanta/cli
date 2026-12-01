@@ -1,0 +1,212 @@
+name: Verify Dependabot
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/verify-dependabot.yml
+      - .github/verification/**
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  verify:
+    name: ${{ matrix.variant }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        variant:
+          [baseline, checkout-pr7, node-pr26, pnpm-pr53, combined-actions]
+        include:
+          - os: macos-latest
+            variant: artifact-pr27
+          - os: ubuntu-latest
+            variant: packages-pr10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout baseline
+        if: matrix.variant != 'checkout-pr7' && matrix.variant != 'combined-actions'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: ${{ matrix.os == 'macos-latest' && 0 || 1 }}
+
+      - name: Checkout PR 7
+        if: matrix.variant == 'checkout-pr7' || matrix.variant == 'combined-actions'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: ${{ matrix.os == 'macos-latest' && 0 || 1 }}
+
+      - name: Verify checkout contents and history
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+          EXPECT_SHALLOW: ${{ matrix.os != 'macos-latest' }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test "$(git rev-parse --is-shallow-repository)" = "$EXPECT_SHALLOW"
+          git diff --exit-code
+          git diff --cached --exit-code
+          test -f api-spec.json
+          test -f src/cli.ts
+          if [[ "$EXPECT_SHALLOW" == false ]]; then
+            test "$(git rev-list --count HEAD)" -gt 1
+            git tag --list | sort > "$RUNNER_TEMP/local-tags"
+            git ls-remote --tags --refs origin | awk '{sub("refs/tags/", "", $2); print $2}' | sort > "$RUNNER_TEMP/remote-tags"
+            diff -u "$RUNNER_TEMP/remote-tags" "$RUNNER_TEMP/local-tags"
+          fi
+
+      - name: Apply exact PR 10 dependency changes to current main
+        if: matrix.variant == 'packages-pr10'
+        run: git apply --3way --index .github/verification/pr-10.patch
+
+      - name: Setup pnpm baseline
+        if: matrix.variant != 'pnpm-pr53' && matrix.variant != 'combined-actions'
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - name: Setup pnpm PR 53
+        if: matrix.variant == 'pnpm-pr53' || matrix.variant == 'combined-actions'
+        id: pnpm-new
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Verify manifest-selected pnpm and action outputs
+        env:
+          NEW_BIN: ${{ steps.pnpm-new.outputs.bin_dest }}
+          NEW_DEST: ${{ steps.pnpm-new.outputs.dest }}
+        run: |
+          expected=$(node -p 'require("./package.json").packageManager.split("@")[1]')
+          test "$(pnpm --version)" = "$expected"
+          command -v pnpm
+          pnpm store path
+          if [[ -n "$NEW_BIN" ]]; then
+            test -x "$NEW_BIN/pnpm"
+            test -d "$NEW_DEST"
+          fi
+          test ! -d node_modules
+
+      - name: Setup Node baseline
+        if: matrix.variant != 'node-pr26' && matrix.variant != 'combined-actions'
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Setup Node PR 26
+        if: matrix.variant == 'node-pr26' || matrix.variant == 'combined-actions'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Verify Node and frozen installation
+        run: |
+          node -e 'if (process.versions.node.split(".")[0] !== "22") process.exit(1); console.log(process.version)'
+          cp pnpm-lock.yaml "$RUNNER_TEMP/expected-lockfile"
+          pnpm install --frozen-lockfile
+          cmp pnpm-lock.yaml "$RUNNER_TEMP/expected-lockfile"
+
+      - name: Generate
+        run: pnpm generate
+      - name: Formatting
+        run: pnpm format:check
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Tests
+        run: pnpm test
+      - name: Build JavaScript CLI
+        run: pnpm exec tsup
+      - name: Smoke test JavaScript CLI
+        run: |
+          node dist/cli.js --help
+          node dist/cli.js vendors list-findings --help
+
+      - name: Build release binaries for artifact verification
+        if: matrix.os == 'macos-latest' && (matrix.variant == 'baseline' || matrix.variant == 'artifact-pr27')
+        env:
+          VANTA_VERSION: 0.0.0-verification
+        run: |
+          pnpm build:binaries
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          root = pathlib.Path('dist/binaries')
+          files = sorted([*root.glob('*.tar.gz'), *root.glob('*.zip'), root / 'checksums.txt'])
+          assert len(files) == 7, files
+          manifest = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+          pathlib.Path(os.environ['RUNNER_TEMP'], 'expected-artifacts.json').write_text(json.dumps(manifest))
+          print(json.dumps(manifest, indent=2))
+          PY
+
+      - name: Upload baseline release artifacts
+        if: matrix.os == 'macos-latest' && matrix.variant == 'baseline'
+        id: upload-old
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: vanta-binaries-${{ matrix.variant }}
+          path: |
+            dist/binaries/*.tar.gz
+            dist/binaries/*.zip
+            dist/binaries/checksums.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload PR 27 release artifacts
+        if: matrix.variant == 'artifact-pr27'
+        id: upload-new
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vanta-binaries-${{ matrix.variant }}
+          path: |
+            dist/binaries/*.tar.gz
+            dist/binaries/*.zip
+            dist/binaries/checksums.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Download artifacts and verify names, bytes, outputs, and retention
+        if: matrix.os == 'macos-latest' && (matrix.variant == 'baseline' || matrix.variant == 'artifact-pr27')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: vanta-binaries-${{ matrix.variant }}
+          ARTIFACT_ID: ${{ steps.upload-new.outputs.artifact-id || steps.upload-old.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.upload-new.outputs.artifact-digest || steps.upload-old.outputs.artifact-digest }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT_NAME" --dir "$RUNNER_TEMP/restored"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" > "$RUNNER_TEMP/artifact-metadata.json"
+          python3 - <<'PY'
+          import datetime, hashlib, json, os, pathlib, re
+          root = pathlib.Path(os.environ['RUNNER_TEMP'])
+          expected = json.loads((root / 'expected-artifacts.json').read_text())
+          actual = {str(p.relative_to(root / 'restored')): hashlib.sha256(p.read_bytes()).hexdigest() for p in (root / 'restored').rglob('*') if p.is_file()}
+          assert actual == expected, (actual, expected)
+          metadata = json.loads((root / 'artifact-metadata.json').read_text())
+          assert str(metadata['id']) == os.environ['ARTIFACT_ID']
+          assert metadata['name'] == os.environ['ARTIFACT_NAME']
+          assert not metadata['expired']
+          duration = datetime.datetime.fromisoformat(metadata['expires_at'].replace('Z', '+00:00')) - datetime.datetime.fromisoformat(metadata['created_at'].replace('Z', '+00:00'))
+          assert abs(duration.total_seconds() - 14 * 86400) < 120, duration
+          assert re.fullmatch('[a-f0-9]{64}', os.environ['ARTIFACT_DIGEST'])
+          if metadata.get('digest'):
+              assert metadata['digest'] == 'sha256:' + os.environ['ARTIFACT_DIGEST']
+          print('PASS: all seven release files round-trip byte-for-byte, flat paths, expected name, 14-day retention, valid action outputs')
+          PY
+
+      - name: Exercise PR 27 missing-files error
+        if: matrix.variant == 'artifact-pr27'
+        id: missing
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deliberately-missing
+          path: dist/does-not-exist/**
+          if-no-files-found: error
+
+      - name: Assert missing-files error was preserved
+        if: matrix.variant == 'artifact-pr27'
+        env:
+          MISSING_OUTCOME: ${{ steps.missing.outcome }}
+        run: test "$MISSING_OUTCOME" = failure
