@@ -2239,6 +2239,430 @@
         "type": "object",
         "additionalProperties": false
       },
+      "FindingRiskStatus": {
+        "description": "The status of the finding:\n- ACCEPT: The finding and its risk has been accepted and no follow up is required.\n- REMEDIATE: The finding needs to be remediated in some way.\n- NONE: The finding is not related to an observed risk that needs to be accepted or remediated.",
+        "enum": [
+          "ACCEPT",
+          "REMEDIATE",
+          "NONE"
+        ],
+        "type": "string"
+      },
+      "FindingRemediationState": {
+        "description": "The current state of a finding remediation:\n- OPEN: The finding has not been remediated and still needs to be addressed.\n- CLOSED: The finding has been remediated and no further action is needed.",
+        "enum": [
+          "OPEN",
+          "CLOSED"
+        ],
+        "type": "string"
+      },
+      "VendorFinding": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the finding."
+          },
+          "vendorId": {
+            "type": "string",
+            "description": "Unique identifier for the vendor."
+          },
+          "securityReviewId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Unique identifier for a security review."
+          },
+          "documentId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Unique identifier for a document."
+          },
+          "content": {
+            "type": "string",
+            "description": "The content of the finding."
+          },
+          "riskStatus": {
+            "$ref": "#/components/schemas/FindingRiskStatus",
+            "description": "The risk status of the finding."
+          },
+          "remediation": {
+            "properties": {
+              "state": {
+                "$ref": "#/components/schemas/FindingRemediationState",
+                "description": "The state of the remediation."
+              },
+              "requirementNotes": {
+                "type": "string",
+                "nullable": true,
+                "description": "A string containing the information needed to properly remediate the finding."
+              }
+            },
+            "required": [
+              "state",
+              "requirementNotes"
+            ],
+            "type": "object",
+            "nullable": true,
+            "description": "Remediation information about the finding. Will only be populated if riskStatus is set to \"REMEDIATE\"."
+          }
+        },
+        "required": [
+          "id",
+          "vendorId",
+          "securityReviewId",
+          "documentId",
+          "content",
+          "riskStatus",
+          "remediation"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "PaginatedResponse_VendorFinding_": {
+        "properties": {
+          "results": {
+            "properties": {
+              "data": {
+                "items": {
+                  "$ref": "#/components/schemas/VendorFinding"
+                },
+                "type": "array"
+              },
+              "pageInfo": {
+                "$ref": "#/components/schemas/PageInfo"
+              }
+            },
+            "required": [
+              "data",
+              "pageInfo"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "CreateFindingInput": {
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "The content of the finding."
+          },
+          "riskStatus": {
+            "$ref": "#/components/schemas/FindingRiskStatus",
+            "description": "The risk status of the finding."
+          },
+          "remediation": {
+            "properties": {
+              "state": {
+                "$ref": "#/components/schemas/FindingRemediationState",
+                "description": "The state of the remediation."
+              },
+              "requirementNotes": {
+                "type": "string",
+                "description": "A string containing the information needed to properly remediate the finding."
+              }
+            },
+            "type": "object",
+            "description": "Remediation information about the finding. Will only be populated if riskStatus is set to \"REMEDIATE\"."
+          },
+          "securityReviewId": {
+            "type": "string",
+            "description": "Unique identifier for a security review."
+          },
+          "documentId": {
+            "type": "string",
+            "description": "Unique identifier for a document."
+          }
+        },
+        "required": [
+          "content",
+          "riskStatus"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "UpdateFindingInput": {
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "The content of the finding."
+          },
+          "riskStatus": {
+            "$ref": "#/components/schemas/FindingRiskStatus",
+            "description": "The risk status of the finding."
+          },
+          "remediation": {
+            "properties": {
+              "state": {
+                "$ref": "#/components/schemas/FindingRemediationState",
+                "description": "The state of the remediation."
+              },
+              "requirementNotes": {
+                "type": "string",
+                "description": "A string containing the information needed to properly remediate the finding."
+              }
+            },
+            "type": "object",
+            "description": "Remediation information about the finding. Will only be populated if riskStatus is set to \"REMEDIATE\"."
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "VendorExternalFindingCveMetadata": {
+        "properties": {
+          "cvssScore": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "epssScore": {
+            "type": "string",
+            "nullable": true
+          },
+          "publishedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "nvdUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "cvssScore",
+          "epssScore",
+          "publishedDate",
+          "nvdUrl"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "VendorExternalFinding": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the external finding."
+          },
+          "vendorId": {
+            "type": "string",
+            "description": "Unique identifier of the vendor in your organization."
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW",
+              "INFO"
+            ]
+          },
+          "severityReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "RESOLVED"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "description": "Security category, such as Vulnerabilities or Exposed services."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "GENERAL",
+              "CVE",
+              "LEAKED_CREDENTIALS"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "nullable": true
+          },
+          "firstSeenDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date and time the finding was first seen, in ISO 8601 format."
+          },
+          "lastSeenDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date and time the finding was last seen, in ISO 8601 format."
+          },
+          "appearances": {
+            "type": "number",
+            "format": "double"
+          },
+          "remediationGuidance": {
+            "type": "string",
+            "nullable": true
+          },
+          "riskContext": {
+            "type": "string",
+            "nullable": true
+          },
+          "cveMetadata": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VendorExternalFindingCveMetadata"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "vendorId",
+          "title",
+          "description",
+          "severity",
+          "severityReason",
+          "status",
+          "category",
+          "type",
+          "source",
+          "firstSeenDate",
+          "lastSeenDate",
+          "appearances",
+          "remediationGuidance",
+          "riskContext",
+          "cveMetadata"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "PaginatedResponse_VendorExternalFinding_": {
+        "properties": {
+          "results": {
+            "properties": {
+              "data": {
+                "items": {
+                  "$ref": "#/components/schemas/VendorExternalFinding"
+                },
+                "type": "array"
+              },
+              "pageInfo": {
+                "$ref": "#/components/schemas/PageInfo"
+              }
+            },
+            "required": [
+              "data",
+              "pageInfo"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "ListVendorExternalFindingsQuery": {
+        "properties": {
+          "pageSize": {
+            "$ref": "#/components/schemas/PageSize"
+          },
+          "pageCursor": {
+            "$ref": "#/components/schemas/PageCursor"
+          },
+          "q": {
+            "type": "string",
+            "description": "Search finding titles and descriptions."
+          },
+          "severityMatchesAny": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM",
+                "LOW",
+                "INFO"
+              ]
+            },
+            "type": "array",
+            "description": "Match any specified severity. Omitted: all except INFO.",
+            "minItems": 1
+          },
+          "statusMatchesAny": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "RESOLVED"
+              ]
+            },
+            "type": "array",
+            "description": "Match any specified status. Omitted: both statuses.",
+            "minItems": 1
+          },
+          "categoryMatchesAny": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "Application security",
+                "Exposed application user interfaces",
+                "Exposed services",
+                "Exposed & leaked sensitive information",
+                "End of life & outdated applications",
+                "Sensitive interfaces exposure",
+                "Threat intelligence",
+                "Trust",
+                "Vulnerabilities",
+                "Vulnerable misconfigurations"
+              ]
+            },
+            "type": "array",
+            "description": "Match any specified monitoring category, exactly and case-sensitively. Omitted: all categories.",
+            "minItems": 1
+          },
+          "firstSeenStartDate": {
+            "type": "string",
+            "description": "Inclusive ISO 8601 first-seen lower bound. Supply both date bounds with start no later than end."
+          },
+          "firstSeenEndDate": {
+            "type": "string",
+            "description": "Inclusive ISO 8601 first-seen upper bound. Supply both date bounds with start no later than end."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "firstSeenDate",
+              "severity",
+              "title"
+            ],
+            "default": "firstSeenDate"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "description": "Ascending means oldest first, highest severity first (CRITICAL to INFO), or title A to Z.\nDescending reverses each order, matching security incident alerts' severity convention.",
+            "default": "desc"
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
       "AssessmentDecision": {
         "description": "The current decision made for an assessment:\n- APPROVED: The assessment has been approved.\n- NOT_APPROVED: The assessment has been marked not approved.\n- CONDITIONALLY_APPROVED: The assessment has been conditionally approved.",
         "enum": [
@@ -3179,333 +3603,65 @@
         "type": "object",
         "additionalProperties": false
       },
-      "FindingRiskStatus": {
-        "description": "The status of the finding:\n- ACCEPT: The finding and its risk has been accepted and no follow up is required.\n- REMEDIATE: The finding needs to be remediated in some way.\n- NONE: The finding is not related to an observed risk that needs to be accepted or remediated.",
+      "ScheduleVendorAssessmentStatus": {
+        "description": "Outcome of scheduling a vendor assessment due date:\n- SCHEDULED: The due date was set on the vendor's next not-yet-started assessment.\n- UNCHANGED: The requested due date was already set on the assessment.\n- SKIPPED: The update was not applied; see `reason` for why.\n- FAILED: Vanta could not confirm the due date was saved.",
         "enum": [
-          "ACCEPT",
-          "REMEDIATE",
-          "NONE"
+          "SCHEDULED",
+          "UNCHANGED",
+          "SKIPPED",
+          "FAILED"
         ],
         "type": "string"
       },
-      "FindingRemediationState": {
-        "description": "The current state of a finding remediation:\n- OPEN: The finding has not been remediated and still needs to be addressed.\n- CLOSED: The finding has been remediated and no further action is needed.",
-        "enum": [
-          "OPEN",
-          "CLOSED"
-        ],
-        "type": "string"
-      },
-      "VendorFinding": {
+      "ScheduleVendorAssessmentResult": {
         "properties": {
-          "id": {
-            "type": "string",
-            "description": "Unique identifier for the finding."
-          },
           "vendorId": {
             "type": "string",
-            "description": "Unique identifier for the vendor."
+            "description": "Unique identifier of the vendor from the request, lowercased."
           },
-          "securityReviewId": {
+          "assessmentTypeId": {
             "type": "string",
-            "nullable": true,
-            "description": "Unique identifier for a security review."
-          },
-          "documentId": {
-            "type": "string",
-            "nullable": true,
-            "description": "Unique identifier for a document."
-          },
-          "content": {
-            "type": "string",
-            "description": "The content of the finding."
-          },
-          "riskStatus": {
-            "$ref": "#/components/schemas/FindingRiskStatus",
-            "description": "The risk status of the finding."
-          },
-          "remediation": {
-            "properties": {
-              "state": {
-                "$ref": "#/components/schemas/FindingRemediationState",
-                "description": "The state of the remediation."
-              },
-              "requirementNotes": {
-                "type": "string",
-                "nullable": true,
-                "description": "A string containing the information needed to properly remediate the finding."
-              }
-            },
-            "required": [
-              "state",
-              "requirementNotes"
-            ],
-            "type": "object",
-            "nullable": true,
-            "description": "Remediation information about the finding. Will only be populated if riskStatus is set to \"REMEDIATE\"."
-          }
-        },
-        "required": [
-          "id",
-          "vendorId",
-          "securityReviewId",
-          "documentId",
-          "content",
-          "riskStatus",
-          "remediation"
-        ],
-        "type": "object",
-        "additionalProperties": false
-      },
-      "PaginatedResponse_VendorFinding_": {
-        "properties": {
-          "results": {
-            "properties": {
-              "data": {
-                "items": {
-                  "$ref": "#/components/schemas/VendorFinding"
-                },
-                "type": "array"
-              },
-              "pageInfo": {
-                "$ref": "#/components/schemas/PageInfo"
-              }
-            },
-            "required": [
-              "data",
-              "pageInfo"
-            ],
-            "type": "object"
-          }
-        },
-        "required": [
-          "results"
-        ],
-        "type": "object",
-        "additionalProperties": false
-      },
-      "CreateFindingInput": {
-        "properties": {
-          "content": {
-            "type": "string",
-            "description": "The content of the finding."
-          },
-          "riskStatus": {
-            "$ref": "#/components/schemas/FindingRiskStatus",
-            "description": "The risk status of the finding."
-          },
-          "remediation": {
-            "properties": {
-              "state": {
-                "$ref": "#/components/schemas/FindingRemediationState",
-                "description": "The state of the remediation."
-              },
-              "requirementNotes": {
-                "type": "string",
-                "description": "A string containing the information needed to properly remediate the finding."
-              }
-            },
-            "type": "object",
-            "description": "Remediation information about the finding. Will only be populated if riskStatus is set to \"REMEDIATE\"."
-          },
-          "securityReviewId": {
-            "type": "string",
-            "description": "Unique identifier for a security review."
-          },
-          "documentId": {
-            "type": "string",
-            "description": "Unique identifier for a document."
-          }
-        },
-        "required": [
-          "content",
-          "riskStatus"
-        ],
-        "type": "object",
-        "additionalProperties": false
-      },
-      "UpdateFindingInput": {
-        "properties": {
-          "content": {
-            "type": "string",
-            "description": "The content of the finding."
-          },
-          "riskStatus": {
-            "$ref": "#/components/schemas/FindingRiskStatus",
-            "description": "The risk status of the finding."
-          },
-          "remediation": {
-            "properties": {
-              "state": {
-                "$ref": "#/components/schemas/FindingRemediationState",
-                "description": "The state of the remediation."
-              },
-              "requirementNotes": {
-                "type": "string",
-                "description": "A string containing the information needed to properly remediate the finding."
-              }
-            },
-            "type": "object",
-            "description": "Remediation information about the finding. Will only be populated if riskStatus is set to \"REMEDIATE\"."
-          }
-        },
-        "type": "object",
-        "additionalProperties": false
-      },
-      "VendorExternalFindingCveMetadata": {
-        "properties": {
-          "cvssScore": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "epssScore": {
-            "type": "string",
-            "nullable": true
-          },
-          "publishedDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "nvdUrl": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "cvssScore",
-          "epssScore",
-          "publishedDate",
-          "nvdUrl"
-        ],
-        "type": "object",
-        "additionalProperties": false
-      },
-      "VendorExternalFinding": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Unique identifier of the external finding."
-          },
-          "vendorId": {
-            "type": "string",
-            "description": "Unique identifier of the vendor in your organization."
-          },
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "severity": {
-            "type": "string",
-            "enum": [
-              "CRITICAL",
-              "HIGH",
-              "MEDIUM",
-              "LOW",
-              "INFO"
-            ]
-          },
-          "severityReason": {
-            "type": "string",
-            "nullable": true
+            "description": "Unique identifier of the assessment type from the request, lowercased."
           },
           "status": {
-            "type": "string",
-            "enum": [
-              "ACTIVE",
-              "RESOLVED"
-            ]
+            "$ref": "#/components/schemas/ScheduleVendorAssessmentStatus",
+            "description": "Outcome for this update."
           },
-          "category": {
+          "reason": {
             "type": "string",
-            "description": "Security category, such as Vulnerabilities or Exposed services."
+            "description": "Machine-readable code explaining the outcome. Additional reason codes may\nbe added in the future. Current values:\n- `SCHEDULED`: The due date was set on the vendor's next not-yet-started assessment.\n- `ALREADY_SCHEDULED`: The assessment already had the requested due date set.\n- `DUE_DATE_ALREADY_SET`: A different due date is already set on the assessment.\n- `NOT_FOUND`: No vendor with the requested ID exists in your organization.\n- `VENDOR_ARCHIVED`: The vendor is archived.\n- `TYPE_NOT_AVAILABLE`: The assessment type does not exist in your organization, is archived, or is the Vendor Incident type and cannot be scheduled.\n- `REVIEW_NOT_REQUIRED`: The assessment type's risk rule marks this review as not required for the vendor's current risk level.\n- `NO_UNSTARTED_ASSESSMENT`: No upcoming not-yet-started assessment of that type exists for the vendor, for example because one is already in progress.\n- `WRITE_FAILED`: Vanta could not confirm that the due date was saved; check the assessment's current due date before retrying."
           },
-          "type": {
+          "assessmentId": {
             "type": "string",
-            "enum": [
-              "GENERAL",
-              "CVE",
-              "LEAKED_CREDENTIALS"
-            ]
+            "nullable": true,
+            "description": "Unique identifier of the matched assessment, or null when no matching\nunstarted assessment was found."
           },
-          "source": {
-            "type": "string",
-            "nullable": true
-          },
-          "firstSeenDate": {
+          "dueDate": {
             "type": "string",
             "format": "date-time",
-            "description": "Date and time the finding was first seen, in ISO 8601 format."
-          },
-          "lastSeenDate": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Date and time the finding was last seen, in ISO 8601 format."
-          },
-          "appearances": {
-            "type": "number",
-            "format": "double"
-          },
-          "remediationGuidance": {
-            "type": "string",
-            "nullable": true
-          },
-          "riskContext": {
-            "type": "string",
-            "nullable": true
-          },
-          "cveMetadata": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/VendorExternalFindingCveMetadata"
-              }
-            ],
-            "nullable": true
+            "nullable": true,
+            "description": "The assessment's stored due date in ISO 8601 format when `status` is\n`SCHEDULED` or `UNCHANGED`, or null otherwise."
           }
         },
         "required": [
-          "id",
           "vendorId",
-          "title",
-          "description",
-          "severity",
-          "severityReason",
+          "assessmentTypeId",
           "status",
-          "category",
-          "type",
-          "source",
-          "firstSeenDate",
-          "lastSeenDate",
-          "appearances",
-          "remediationGuidance",
-          "riskContext",
-          "cveMetadata"
+          "reason",
+          "assessmentId",
+          "dueDate"
         ],
         "type": "object",
         "additionalProperties": false
       },
-      "PaginatedResponse_VendorExternalFinding_": {
+      "ScheduleVendorAssessmentsResponse": {
         "properties": {
           "results": {
-            "properties": {
-              "data": {
-                "items": {
-                  "$ref": "#/components/schemas/VendorExternalFinding"
-                },
-                "type": "array"
-              },
-              "pageInfo": {
-                "$ref": "#/components/schemas/PageInfo"
-              }
+            "items": {
+              "$ref": "#/components/schemas/ScheduleVendorAssessmentResult"
             },
-            "required": [
-              "data",
-              "pageInfo"
-            ],
-            "type": "object"
+            "type": "array",
+            "description": "Results for each requested update, in request order."
           }
         },
         "required": [
@@ -3514,92 +3670,48 @@
         "type": "object",
         "additionalProperties": false
       },
-      "ListVendorExternalFindingsQuery": {
+      "ScheduleVendorAssessmentUpdateInput": {
         "properties": {
-          "pageSize": {
-            "$ref": "#/components/schemas/PageSize"
-          },
-          "pageCursor": {
-            "$ref": "#/components/schemas/PageCursor"
-          },
-          "q": {
+          "vendorId": {
             "type": "string",
-            "description": "Search finding titles and descriptions."
+            "description": "Unique identifier of the vendor.",
+            "pattern": "^[0-9a-fA-F]{24}$"
           },
-          "severityMatchesAny": {
-            "items": {
-              "type": "string",
-              "enum": [
-                "CRITICAL",
-                "HIGH",
-                "MEDIUM",
-                "LOW",
-                "INFO"
-              ]
-            },
-            "type": "array",
-            "description": "Match any specified severity. Omitted: all except INFO.",
-            "minItems": 1
-          },
-          "statusMatchesAny": {
-            "items": {
-              "type": "string",
-              "enum": [
-                "ACTIVE",
-                "RESOLVED"
-              ]
-            },
-            "type": "array",
-            "description": "Match any specified status. Omitted: both statuses.",
-            "minItems": 1
-          },
-          "categoryMatchesAny": {
-            "items": {
-              "type": "string",
-              "enum": [
-                "Application security",
-                "Exposed application user interfaces",
-                "Exposed services",
-                "Exposed & leaked sensitive information",
-                "End of life & outdated applications",
-                "Sensitive interfaces exposure",
-                "Threat intelligence",
-                "Trust",
-                "Vulnerabilities",
-                "Vulnerable misconfigurations"
-              ]
-            },
-            "type": "array",
-            "description": "Match any specified monitoring category, exactly and case-sensitively. Omitted: all categories.",
-            "minItems": 1
-          },
-          "firstSeenStartDate": {
+          "assessmentTypeId": {
             "type": "string",
-            "description": "Inclusive ISO 8601 first-seen lower bound. Supply both date bounds with start no later than end."
+            "description": "Unique identifier of the assessment type to schedule.",
+            "pattern": "^[0-9a-fA-F]{24}$"
           },
-          "firstSeenEndDate": {
+          "dueDate": {
             "type": "string",
-            "description": "Inclusive ISO 8601 first-seen upper bound. Supply both date bounds with start no later than end."
-          },
-          "sort": {
-            "type": "string",
-            "enum": [
-              "firstSeenDate",
-              "severity",
-              "title"
-            ],
-            "default": "firstSeenDate"
-          },
-          "direction": {
-            "type": "string",
-            "enum": [
-              "asc",
-              "desc"
-            ],
-            "description": "Ascending means oldest first, highest severity first (CRITICAL to INFO), or title A to Z.\nDescending reverses each order, matching security incident alerts' severity convention.",
-            "default": "desc"
+            "description": "Calendar date the assessment is due, in YYYY-MM-DD format.",
+            "example": "2027-03-01",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           }
         },
+        "required": [
+          "vendorId",
+          "assessmentTypeId",
+          "dueDate"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "ScheduleVendorAssessmentsInput": {
+        "properties": {
+          "updates": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduleVendorAssessmentUpdateInput"
+            },
+            "type": "array",
+            "description": "List of vendor assessment due dates to schedule. Each vendor and assessment\ntype pair may appear at most once per request.",
+            "minItems": 1,
+            "maxItems": 30
+          }
+        },
+        "required": [
+          "updates"
+        ],
         "type": "object",
         "additionalProperties": false
       },
@@ -9688,6 +9800,10 @@
       },
       "RiskScenario": {
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "The risk scenario's object ID, assigned by Vanta."
+          },
           "riskId": {
             "type": "string",
             "description": "The unique ID of the risk specified by the user. Used to reference and update existing risks."
@@ -9810,6 +9926,7 @@
           }
         },
         "required": [
+          "id",
           "riskId",
           "description",
           "isSensitive",
@@ -11990,6 +12107,124 @@
         "type": "object",
         "additionalProperties": false
       },
+      "CompanySize": {
+        "type": "string",
+        "enum": [
+          "1-20",
+          "21-50",
+          "51-100",
+          "101-200",
+          "201-400",
+          "401-750",
+          "751-1000",
+          "1001-2000",
+          "2001-5000",
+          "5001-10000",
+          "10001-25000",
+          "25001-50000",
+          "50001+"
+        ]
+      },
+      "OperatingRegion": {
+        "type": "string",
+        "enum": [
+          "north-america",
+          "europe",
+          "apac",
+          "latam",
+          "mena",
+          "africa"
+        ]
+      },
+      "WorkplaceType": {
+        "type": "string",
+        "enum": [
+          "company-office",
+          "coworking",
+          "home"
+        ]
+      },
+      "SensitiveDataType": {
+        "type": "string",
+        "enum": [
+          "pci",
+          "pii",
+          "phi",
+          "financial"
+        ]
+      },
+      "UpdateCompanyProfileInput": {
+        "description": "Fields to change. Omitted fields keep their values; fields can't be cleared.\nValues use the formats `GET` returns.",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "description": "The name the organization goes by. 1 to 200 characters."
+          },
+          "legalName": {
+            "type": "string",
+            "description": "The organization's registered legal name. 1 to 200 characters."
+          },
+          "mailingAddress": {
+            "type": "string",
+            "description": "The organization's mailing address. 1 to 500 characters."
+          },
+          "telephone": {
+            "type": "string",
+            "description": "A phone number, such as `+1 415 555 0100`."
+          },
+          "websiteUrl": {
+            "type": "string",
+            "description": "The organization's primary website, such as `example.com` or `https://example.com`."
+          },
+          "USCompany": {
+            "type": "boolean",
+            "description": "Whether the organization is incorporated in the United States."
+          },
+          "companySize": {
+            "$ref": "#/components/schemas/CompanySize",
+            "description": "Employee count range."
+          },
+          "operatingRegions": {
+            "items": {
+              "$ref": "#/components/schemas/OperatingRegion"
+            },
+            "type": "array",
+            "description": "Regions the organization operates in. Replaces the current list; can't be empty."
+          },
+          "workplaceTypes": {
+            "items": {
+              "$ref": "#/components/schemas/WorkplaceType"
+            },
+            "type": "array",
+            "description": "Where the organization's employees work. Replaces the current list; can't be empty."
+          },
+          "physicalDataCenters": {
+            "type": "boolean",
+            "description": "Whether the organization has physical data centers."
+          },
+          "boardOfDirectors": {
+            "type": "boolean",
+            "description": "Whether the organization has a board of directors."
+          },
+          "portableDevices": {
+            "type": "boolean",
+            "description": "Whether the organization uses portable devices."
+          },
+          "externalSupport": {
+            "type": "boolean",
+            "description": "Whether the organization provides external support."
+          },
+          "sensitiveDataTypes": {
+            "items": {
+              "$ref": "#/components/schemas/SensitiveDataType"
+            },
+            "type": "array",
+            "description": "Types of sensitive data the organization handles. Replaces the current list; send `[]` for none."
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
       "ComputerStatusOutcome": {
         "description": "The possible outcomes of a status check. The outcome can be one of the following:\nFAIL:  The check is failing.\nIN_PROGRESS: The check needs further data from the given computer in order to evaluate. The field(s) needed from a computer to calculate the ComputerStatusOutcome were null.\nNA: The check is not applicable for the given computer.\nPASS: The check is passing.",
         "enum": [
@@ -13635,6 +13870,7 @@
       "ResourceResponseType": {
         "enum": [
           "Account",
+          "Artifact",
           "AutoScalingGroup",
           "ClusterDeployment",
           "ComputeInstance",
@@ -13712,6 +13948,193 @@
           "inScope",
           "description",
           "creationDate"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "ResourceResponseType.Artifact": {
+        "enum": [
+          "Artifact"
+        ],
+        "type": "string"
+      },
+      "Artifact": {
+        "title": "Artifact",
+        "properties": {
+          "responseType": {
+            "$ref": "#/components/schemas/ResourceResponseType.Artifact"
+          },
+          "resourceKind": {
+            "type": "string",
+            "description": "The identifier for the resource type, unique within the scope of an Integration."
+          },
+          "resourceId": {
+            "type": "string",
+            "description": "The unique identifier for the Resource."
+          },
+          "connectionId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The unique identifier for the Connection used to ingest the Resource if it exists."
+          },
+          "displayName": {
+            "type": "string",
+            "description": "The Resource's display name."
+          },
+          "owner": {
+            "type": "string",
+            "nullable": true,
+            "description": "The unique identifier for the owner of the resource in Vanta."
+          },
+          "inScope": {
+            "type": "boolean",
+            "description": "Whether the resource is in scope for audits."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "The description of the resource in Vanta."
+          },
+          "creationDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When Vanta first ingested the Resource."
+          },
+          "deletedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the resource was deleted/removed from the integration, if applicable.\nThis field is only present when the resource has been deleted."
+          },
+          "packageType": {
+            "type": "string",
+            "description": "The package format, such as Maven or npm."
+          },
+          "repository": {
+            "type": "string",
+            "description": "The repository key in JFrog."
+          },
+          "repositoryClass": {
+            "type": "string",
+            "description": "The JFrog repository class. Currently `LOCAL` or `FEDERATED`."
+          },
+          "path": {
+            "type": "string",
+            "nullable": true,
+            "description": "The directory path within the repository. A dot denotes the root."
+          },
+          "sizeBytes": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "The file size in bytes."
+          },
+          "sha256": {
+            "type": "string",
+            "nullable": true,
+            "description": "The file's SHA-256 checksum."
+          },
+          "sha1": {
+            "type": "string",
+            "nullable": true,
+            "description": "The SHA-1 checksum calculated by JFrog."
+          },
+          "sha1Original": {
+            "type": "string",
+            "nullable": true,
+            "description": "The original SHA-1 checksum supplied on upload, when available."
+          },
+          "md5": {
+            "type": "string",
+            "nullable": true,
+            "description": "The MD5 checksum calculated by JFrog."
+          },
+          "md5Original": {
+            "type": "string",
+            "nullable": true,
+            "description": "The original MD5 checksum supplied on upload, when available."
+          },
+          "fileCreationDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When JFrog created the file."
+          },
+          "uploadDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When JFrog recorded the file upload."
+          },
+          "lastModifiedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When JFrog last modified the file."
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "The JFrog user who uploaded the file."
+          },
+          "modifiedBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "The JFrog user who last modified the file."
+          },
+          "downloadCount": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "The download count recorded by JFrog."
+          },
+          "remoteDownloadCount": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "The remote download count recorded by JFrog."
+          },
+          "lastDownloadDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When JFrog last recorded a download of the file."
+          },
+          "lastDownloadedBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "The JFrog user who last downloaded the file."
+          }
+        },
+        "required": [
+          "responseType",
+          "resourceKind",
+          "resourceId",
+          "connectionId",
+          "displayName",
+          "owner",
+          "inScope",
+          "description",
+          "creationDate",
+          "packageType",
+          "repository",
+          "repositoryClass",
+          "path",
+          "sizeBytes",
+          "sha256",
+          "sha1",
+          "sha1Original",
+          "md5",
+          "md5Original",
+          "fileCreationDate",
+          "uploadDate",
+          "lastModifiedDate",
+          "createdBy",
+          "modifiedBy",
+          "downloadCount",
+          "remoteDownloadCount",
+          "lastDownloadDate",
+          "lastDownloadedBy"
         ],
         "type": "object",
         "additionalProperties": false
@@ -13849,6 +14272,16 @@
             "type": "boolean",
             "nullable": true,
             "description": "Whether autoscans have been enabled"
+          },
+          "packageType": {
+            "type": "string",
+            "nullable": true,
+            "description": "The JFrog package format. Currently `DOCKER`, `OCI`, or `HELMOCI`. Null for other providers."
+          },
+          "repositoryClass": {
+            "type": "string",
+            "nullable": true,
+            "description": "The JFrog repository class. Currently `LOCAL` or `FEDERATED`. Null for other providers."
           }
         },
         "required": [
@@ -13863,7 +14296,9 @@
           "creationDate",
           "account",
           "region",
-          "isAutoscanEnabled"
+          "isAutoscanEnabled",
+          "packageType",
+          "repositoryClass"
         ],
         "type": "object",
         "additionalProperties": false
@@ -14600,6 +15035,9 @@
         "anyOf": [
           {
             "$ref": "#/components/schemas/Resource"
+          },
+          {
+            "$ref": "#/components/schemas/Artifact"
           },
           {
             "$ref": "#/components/schemas/CloudInfrastructure"
@@ -29024,7 +29462,41 @@
                       "creationDate": "2024-03-27T00:56:20.483Z",
                       "account": "aws-account",
                       "region": "us-east-1",
-                      "isAutoscanEnabled": true
+                      "isAutoscanEnabled": true,
+                      "packageType": null,
+                      "repositoryClass": null
+                    }
+                  },
+                  "Example 10": {
+                    "value": {
+                      "responseType": "Artifact",
+                      "resourceKind": "JFrogArtifact",
+                      "resourceId": "661303e12990509c5874a7b9",
+                      "connectionId": "661303e12990509c5874a7b6",
+                      "displayName": "example-1.0.0.jar",
+                      "owner": null,
+                      "inScope": true,
+                      "description": null,
+                      "creationDate": "2024-03-27T00:56:20.483Z",
+                      "packageType": "maven",
+                      "repository": "maven-local",
+                      "repositoryClass": "LOCAL",
+                      "path": "com/example/1.0.0",
+                      "sizeBytes": 4096,
+                      "sha256": null,
+                      "sha1": null,
+                      "sha1Original": null,
+                      "md5": null,
+                      "md5Original": null,
+                      "fileCreationDate": "2024-03-26T15:30:00.000Z",
+                      "uploadDate": null,
+                      "lastModifiedDate": null,
+                      "createdBy": "release-bot",
+                      "modifiedBy": null,
+                      "downloadCount": 0,
+                      "remoteDownloadCount": 0,
+                      "lastDownloadDate": null,
+                      "lastDownloadedBy": null
                     }
                   }
                 }
@@ -33023,6 +33495,7 @@
                       "results": {
                         "data": [
                           {
+                            "id": "65e9f1cd2a0b4c6d8e0f1a2b",
                             "riskId": "assets-not-identified-and-protected",
                             "description": "Assets are not identified and protected according to company requirements.",
                             "detailedDescription": null,
@@ -33267,6 +33740,7 @@
                 "examples": {
                   "Example 1": {
                     "value": {
+                      "id": "65e9f1cd2a0b4c6d8e0f1a2b",
                       "riskId": "assets-not-identified-and-protected",
                       "description": "Assets are not identified and protected according to company requirements.",
                       "detailedDescription": null,
@@ -33364,6 +33838,7 @@
                 "examples": {
                   "Example 1": {
                     "value": {
+                      "id": "65e9f1cd2a0b4c6d8e0f1a2b",
                       "riskId": "assets-not-identified-and-protected",
                       "description": "Assets are not identified and protected according to company requirements.",
                       "detailedDescription": null,
@@ -33458,6 +33933,7 @@
                 "examples": {
                   "Example 1": {
                     "value": {
+                      "id": "65e9f1cd2a0b4c6d8e0f1a2b",
                       "riskId": "assets-not-identified-and-protected",
                       "description": "Assets are not identified and protected according to company requirements.",
                       "detailedDescription": null,
@@ -33564,6 +34040,7 @@
                 "examples": {
                   "Example 1": {
                     "value": {
+                      "id": "65e9f1cd2a0b4c6d8e0f1a2b",
                       "riskId": "assets-not-identified-and-protected",
                       "description": "Assets are not identified and protected according to company requirements.",
                       "detailedDescription": null,
@@ -34571,6 +35048,7 @@
                 "examples": {
                   "Example 1": {
                     "value": {
+                      "id": "65e9f1cd2a0b4c6d8e0f1a2b",
                       "riskId": "assets-not-identified-and-protected",
                       "description": "Assets are not identified and protected according to company requirements.",
                       "detailedDescription": null,
@@ -34733,6 +35211,71 @@
           }
         ],
         "parameters": []
+      }
+    },
+    "/sla-settings": {
+      "get": {
+        "operationId": "ListSlaSettings",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_SlaSettings_"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "results": {
+                        "data": [
+                          {
+                            "id": "CRITICAL_VULN_SLA_DURATIONS",
+                            "name": "Vulnerabilities: Critical",
+                            "duration": 7,
+                            "durationUnit": "DAYS"
+                          }
+                        ],
+                        "pageInfo": {
+                          "hasNextPage": false,
+                          "hasPreviousPage": false
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "List the SLA settings configured for this domain.\n\nEach item is the remediation target for one SLA category. `id` is the\ncategory key.",
+        "summary": "List SLA settings",
+        "tags": [
+          "Sla Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PageSize"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageCursor",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PageCursor"
+            }
+          }
+        ]
       }
     },
     "/task-requirement-sets": {
