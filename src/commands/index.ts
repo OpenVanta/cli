@@ -31,6 +31,7 @@ import { registerFourthPartiesCommand } from "./fourth-parties.js";
 import { registerOrganizationCommand } from "./organization.js";
 import { registerRiskRegistersCommand } from "./risk-registers.js";
 import { registerRiskSettingsCommand } from "./risk-settings.js";
+import { registerSlaSettingsCommand } from "./sla-settings.js";
 import { registerTaskRequirementSetsCommand } from "./task-requirement-sets.js";
 import { registerVendorAlertSettingsCommand } from "./vendor-alert-settings.js";
 import { registerVendorAlertsCommand } from "./vendor-alerts.js";
@@ -77,6 +78,7 @@ export function registerApiCommands(
   registerOrganizationCommand(program, getFlags);
   registerRiskRegistersCommand(program, getFlags);
   registerRiskSettingsCommand(program, getFlags);
+  registerSlaSettingsCommand(program, getFlags);
   registerTaskRequirementSetsCommand(program, getFlags);
   registerVendorAlertSettingsCommand(program, getFlags);
   registerVendorAlertsCommand(program, getFlags);
