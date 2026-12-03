@@ -1,0 +1,144 @@
+{
+  "openapi": "3.0.0",
+  "info": { "title": "Experimental CLI fixture", "version": "1" },
+  "paths": {
+    "/controls": {
+      "get": {
+        "operationId": "listControls",
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/experimental/odd:route/{subjectId}/doSomething": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Subject",
+          "name": "subjectId",
+          "in": "path"
+        },
+        {
+          "name": "mode",
+          "in": "query",
+          "description": "Inherited mode",
+          "schema": { "type": "string" }
+        }
+      ],
+      "post": {
+        "operationId": "trySomethingNew",
+        "summary": "Try a new operation",
+        "description": "Experimental endpoint. May change without notice.",
+        "x-vanta-experimental": true,
+        "parameters": [
+          {
+            "name": "mode",
+            "in": "query",
+            "description": "Processing mode",
+            "schema": { "type": "string", "enum": ["FAST", "THOROUGH"] }
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "description": "Tags to include",
+            "schema": { "type": "array", "items": { "type": "string" } }
+          },
+          { "name": "enabled", "in": "query", "schema": { "type": "boolean" } },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": { "$ref": "#/components/requestBodies/Payload" },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "type": "object" } }
+            }
+          }
+        }
+      }
+    },
+    "/experimental/weirdUpload": {
+      "post": {
+        "operationId": "attachEvidence",
+        "x-vanta-experimental": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["evidence"],
+                "properties": {
+                  "evidence": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Evidence file"
+                  },
+                  "labels": { "type": "array", "items": { "type": "string" } },
+                  "approved": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Created" } }
+      }
+    },
+    "/experimental/fetch-report": {
+      "get": {
+        "operationId": "fetchReport",
+        "x-vanta-experimental": true,
+        "responses": {
+          "200": {
+            "description": "Report",
+            "content": {
+              "application/octet-stream": {
+                "schema": { "type": "string", "format": "binary" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/experimental/ping": {
+      "get": {
+        "operationId": "ping",
+        "responses": { "204": { "description": "OK" } }
+      }
+    },
+    "/experimental-other/ignore": {
+      "get": {
+        "operationId": "ignore",
+        "responses": { "200": { "description": "OK" } }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Subject": {
+        "name": "subjectId",
+        "in": "path",
+        "required": true,
+        "description": "Subject ID",
+        "schema": { "type": "string" }
+      }
+    },
+    "requestBodies": {
+      "Payload": {
+        "required": true,
+        "content": { "application/json": { "schema": { "type": "object" } } }
+      }
+    }
+  }
+}

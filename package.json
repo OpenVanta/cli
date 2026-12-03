@@ -11,7 +11,7 @@
   ],
   "type": "module",
   "scripts": {
-    "generate": "openapi-ts",
+    "generate": "openapi-ts && tsx scripts/generate-experimental.ts",
     "dev": "tsx src/cli.ts",
     "build": "pnpm run generate && tsup",
     "typecheck": "tsc --noEmit",

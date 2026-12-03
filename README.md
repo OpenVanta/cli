@@ -168,3 +168,26 @@ VANTA_VERSION=0.2.0 pnpm build:binaries
 ```
 
 The typed API client is generated from [`api-spec.json`](api-spec.json) with [`@hey-api/openapi-ts`](https://heyapi.dev/).
+
+Experimental APIs appear under `vanta experimental <operation-name>`. Names come
+from the OpenAPI operation ID converted to kebab-case, so `trySomethingNew` becomes
+`vanta experimental try-something-new`. Experimental APIs do not need to follow
+the stable API's resource and verb naming conventions.
+
+Run `vanta experimental --help` to discover available commands, then use a
+command's `--help` to discover its flags. Experimental endpoints may change or be
+removed without notice, and commands may require a CLI update. Warnings go to
+stderr so stdout remains available for response data.
+If an experimental endpoint fails or returns an incompatible response, the CLI
+includes the HTTP status and original error, explains that the endpoint may have
+changed or been removed, and suggests updating the CLI. Authentication, rate
+limits, network failures, and local input or file errors keep their specific
+errors.
+
+`pnpm generate` also generates the experimental command catalog from operations
+marked `x-vanta-experimental: true` or paths under `/experimental/`. The request
+path is preserved; the API base stays at `/v1`. Path, query, header, and multipart
+inputs become flags using their original names in kebab-case. JSON bodies use
+`--json` or `--file`; downloads support `--output`. Stable commands are maintained
+separately. A build whose spec has no experimental operations still exposes
+`vanta experimental --help` and explains that no endpoints are included.

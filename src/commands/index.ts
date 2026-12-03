@@ -41,11 +41,13 @@ import { registerVendorDocumentTypesCommand } from "./vendor-document-types.js";
 import { registerVendorQuestionnairesCommand } from "./vendor-questionnaires.js";
 import { registerVendorSecurityIncidentAlertsCommand } from "./vendor-security-incident-alerts.js";
 import type { GetFlags } from "./helpers.js";
+import { registerExperimentalCommand } from "./experimental.js";
 
 export function registerApiCommands(
   program: Command,
   getFlags: GetFlags,
 ): void {
+  registerExperimentalCommand(program, getFlags);
   registerControlsCommand(program, getFlags);
   registerPoliciesCommand(program, getFlags);
   registerDocumentsCommand(program, getFlags);
