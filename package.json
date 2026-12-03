@@ -11,12 +11,13 @@
   ],
   "type": "module",
   "scripts": {
-    "generate": "openapi-ts",
+    "generate": "openapi-ts && pnpm run generate:skills",
+    "generate:skills": "tsx scripts/generate-skills.ts",
     "dev": "tsx src/cli.ts",
     "build": "pnpm run generate && tsup",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test 'src/**/*.test.ts'",
-    "build:binaries": "tsx scripts/build-binaries.ts",
+    "build:binaries": "pnpm run generate:skills && tsx scripts/build-binaries.ts",
     "format": "oxfmt",
     "format:check": "oxfmt --check"
   },
@@ -32,7 +33,8 @@
     "oxfmt": "0.72.0",
     "tsup": "^8.5.0",
     "tsx": "^4.20.0",
-    "typescript": "^5.8.0"
+    "typescript": "^5.8.0",
+    "yaml": "^2.9.1"
   },
   "engines": {
     "node": ">=22"

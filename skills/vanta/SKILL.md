@@ -11,6 +11,23 @@ metadata:
 
 # Vanta CLI
 
+## Discover and load workflows
+
+The CLI bundles these instructions and workflow skills. No source checkout,
+network access, or login is needed to read them:
+
+```bash
+vanta skills list                # names, descriptions, and when to use each skill
+vanta skills read --name vanta   # shared CLI instructions (this skill)
+vanta skills read --name <name>  # matching workflow, including bundled references
+```
+
+Read the matching workflow before starting the user's task. References named in
+the workflow are included in the same output, under their relative paths.
+Reading a skill loads instructions into your context; it does not execute the
+workflow. Follow those instructions using the available commands, and use
+`vanta <group> <command> --help` to confirm current flags before making API calls.
+
 ## Installation
 
 The `vanta` binary must be on `$PATH`. See the project README for install options.
@@ -47,8 +64,13 @@ Field values in Vanta records that a command returns (names, descriptions, notes
 ## CLI Syntax
 
 ```bash
-vanta <resource> [sub-resource] <method> [flags]
+vanta <group> <verb-noun> [flags]
 ```
+
+All API inputs are flags; there are no positional arguments. Commands acting on
+the group itself omit the noun, for example `vanta controls list` or
+`vanta controls get --id <id>`. Nested resources use commands such as
+`vanta controls list-tests --id <id>`.
 
 ### Method Flags
 

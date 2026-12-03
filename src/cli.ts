@@ -4,6 +4,7 @@ import { registerApiCommands } from "./commands/index.js";
 import { registerLoginCommand } from "./commands/login.js";
 import { registerLogoutCommand } from "./commands/logout.js";
 import { registerVersionCommand } from "./commands/version.js";
+import { registerSkillsCommand } from "./commands/skills.js";
 import {
   finishBackgroundUpdateCheck,
   startBackgroundUpdateCheck,
@@ -16,7 +17,7 @@ function buildProgram(): Command {
   program
     .name("vanta")
     .description(
-      'Vanta CLI for querying and updating resources through the Vanta API.\n\nStart by running "vanta login" to sign in and save your default API base.',
+      'Vanta CLI for querying and updating resources through the Vanta API.\n\nAgents: before working with Vanta, run "vanta skills list" to discover\nguided workflows, then "vanta skills read --name vanta" for shared CLI\ninstructions. Read the matching workflow skill before starting the task.\nSkills are bundled and available offline without signing in.\n\nFor API access, run "vanta login" to sign in and save your default API base.',
     )
     .version(displayVersion(Version), "-V, --version", "Print the CLI version")
     .option(
@@ -74,7 +75,8 @@ function buildProgram(): Command {
     };
   };
 
-  program.hook("preAction", () => {
+  program.hook("preAction", (_command, actionCommand) => {
+    if (actionCommand.parent?.name() === "skills") return;
     startBackgroundUpdateCheck({ agentMode: getFlags().agentMode });
   });
   program.hook("postAction", async () => {
@@ -84,6 +86,7 @@ function buildProgram(): Command {
   registerLoginCommand(program, getFlags);
   registerLogoutCommand(program, getFlags);
   registerVersionCommand(program);
+  registerSkillsCommand(program);
   registerApiCommands(program, getFlags);
 
   return program;
