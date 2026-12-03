@@ -75,7 +75,7 @@ export function registerRiskScenariosCommand(
       )
       .option(
         "--owner-matches-any <owner>",
-        'Use "No owner" to filter scenarios without owner assigned (repeatable)',
+        'Filter by user owner email address. Use "No owner" to filter scenarios without a valid owner assigned (scenarios with a valid team owner are excluded; unowned scenarios and scenarios whose assigned user or team is no longer valid are included) (repeatable)',
         collectString,
         [] as string[],
       )

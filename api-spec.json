@@ -6528,6 +6528,16 @@
             "type": "string",
             "nullable": true,
             "description": "URL of the subprocessor."
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The subprocessor's category on the Trust Center, or null when it has none."
+          },
+          "categoryName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The name of the subprocessor's category, or null when it has none."
           }
         },
         "required": [
@@ -6536,7 +6546,9 @@
           "description",
           "location",
           "purpose",
-          "url"
+          "url",
+          "categoryId",
+          "categoryName"
         ],
         "type": "object",
         "additionalProperties": false
@@ -9683,6 +9695,38 @@
           "Accept"
         ]
       },
+      "RiskScenarioOwnerType": {
+        "type": "string",
+        "enum": [
+          "USER",
+          "TEAM"
+        ]
+      },
+      "RiskScenarioOwnerAssignment": {
+        "description": "The user or team assigned as the owner of a risk scenario.",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/RiskScenarioOwnerType",
+            "description": "Whether the owner is a user (`\"USER\"`) or a team (`\"TEAM\"`)."
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the user or team."
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Display name of the user or team, or `null` when unavailable."
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "displayName"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
       "CustomAttribute": {
         "properties": {
           "label": {
@@ -9873,7 +9917,16 @@
           "owner": {
             "type": "string",
             "nullable": true,
-            "description": "The email of the person responsible for tracking and mitigating this risk scenario."
+            "description": "The email of the person responsible for tracking and mitigating this risk scenario.\nReturns `null` when unassigned, owned by a team, or the owning user is inactive; use `ownerAssignment` to read both user and team owners."
+          },
+          "ownerAssignment": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RiskScenarioOwnerAssignment"
+              }
+            ],
+            "nullable": true,
+            "description": "The user or team responsible for tracking and mitigating this risk scenario, or `null` when unassigned.\nIf the assigned user is inactive/deleted or the assigned team was deleted, the assignment is still returned with `displayName: null`."
           },
           "note": {
             "type": "string",
@@ -9938,6 +9991,7 @@
           "ciaCategories",
           "treatment",
           "owner",
+          "ownerAssignment",
           "note",
           "riskRegister",
           "customFields",
@@ -10004,6 +10058,25 @@
           "Critical"
         ]
       },
+      "RiskScenarioOwnerAssignmentInput": {
+        "description": "Owner assignment input identifying a user or team by ID.",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/RiskScenarioOwnerType",
+            "description": "Whether the owner to assign is a user (`\"USER\"`) or a team (`\"TEAM\"`)."
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the user or team."
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
       "CreateRiskScenarioInput": {
         "properties": {
           "description": {
@@ -10063,7 +10136,11 @@
           },
           "owner": {
             "type": "string",
-            "description": "The person responsible for tracking and mitigating this risk scenario. This should be the email address of a valid Vanta user."
+            "description": "The person responsible for tracking and mitigating this risk scenario. This should be the email address of a valid Vanta user.\nCannot be provided together with `ownerAssignment`."
+          },
+          "ownerAssignment": {
+            "$ref": "#/components/schemas/RiskScenarioOwnerAssignmentInput",
+            "description": "Assign a user or team as the owner of this risk scenario by ID.\nCannot be provided together with `owner`."
           },
           "note": {
             "type": "string",
@@ -10152,7 +10229,16 @@
           "owner": {
             "type": "string",
             "nullable": true,
-            "description": "The person responsible for tracking and mitigating this risk scenario. This should be the email address of a valid Vanta user."
+            "description": "The person responsible for tracking and mitigating this risk scenario. This should be the email address of a valid Vanta user, or `null` to unassign a user owner.\nPassing `null` has no effect when the risk is owned by a team; use `ownerAssignment: null` to clear any owner.\nCannot be provided together with `ownerAssignment`."
+          },
+          "ownerAssignment": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RiskScenarioOwnerAssignmentInput"
+              }
+            ],
+            "nullable": true,
+            "description": "Assign a user or team as the owner of this risk scenario by ID, or pass `null` to unassign.\nOmitting this field leaves the existing owner unchanged. Cannot be provided together with `owner`."
           },
           "note": {
             "type": "string",
@@ -13588,6 +13674,349 @@
         "type": "object",
         "additionalProperties": false
       },
+      "Extract_IssueTemplate.FEDRAMP_VULNERABILITY_": {
+        "type": "string",
+        "enum": [
+          "FEDRAMP_VULNERABILITY"
+        ],
+        "nullable": false,
+        "description": "Extract from T those types that are assignable to U"
+      },
+      "FedrampVulnerabilityType": {
+        "type": "string",
+        "enum": [
+          "APPLICATION",
+          "OS_INFRASTRUCTURE",
+          "FIRST_PARTY_SOFTWARE",
+          "THIRD_PARTY_SOFTWARE",
+          "NETWORK",
+          "CONFIGURATION_MISCONFIGURATION",
+          "VENDOR_SUBPROCESSOR",
+          "DOCUMENTATION"
+        ]
+      },
+      "PainRating": {
+        "type": "string",
+        "enum": [
+          "N0",
+          "N1",
+          "N2",
+          "N3",
+          "N4",
+          "N5"
+        ]
+      },
+      "FinalDisposition": {
+        "type": "string",
+        "enum": [
+          "FULLY_MITIGATED",
+          "PARTIALLY_MITIGATED",
+          "FALSE_POSITIVE",
+          "REMEDIATED",
+          "ACCEPTED"
+        ]
+      },
+      "AssessmentRating": {
+        "type": "string",
+        "enum": [
+          "HIGH",
+          "MEDIUM",
+          "LOW",
+          "NOT_APPLICABLE"
+        ]
+      },
+      "FedrampVulnerabilityIssue": {
+        "title": "FedrampVulnerabilityIssue",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "readableIssueId": {
+            "type": "string"
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "lastModifiedBy": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "lastModifiedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/IssueOwner"
+            },
+            "type": "array"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/IssueSeverity"
+          },
+          "status": {
+            "$ref": "#/components/schemas/IssueStatus"
+          },
+          "rootCause": {
+            "type": "string",
+            "nullable": true
+          },
+          "correctiveAction": {
+            "type": "string",
+            "nullable": true
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Source"
+              }
+            ],
+            "nullable": true
+          },
+          "controlDomain": {
+            "type": "string",
+            "nullable": true
+          },
+          "closedMetadata": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClosedMetadata"
+              }
+            ],
+            "nullable": true
+          },
+          "detectedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mappedControlIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "mappedRiskScenarioIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "mappedPolicyIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "customFields": {
+            "items": {
+              "$ref": "#/components/schemas/IssueCustomField"
+            },
+            "type": "array"
+          },
+          "template": {
+            "$ref": "#/components/schemas/Extract_IssueTemplate.FEDRAMP_VULNERABILITY_"
+          },
+          "vulnerabilityType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FedrampVulnerabilityType"
+              }
+            ],
+            "nullable": true
+          },
+          "lastDetectedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "initialEvaluationDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "initialPainRating": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PainRating"
+              }
+            ],
+            "nullable": true
+          },
+          "initialPainDueDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "latestEvaluationDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "latestPainRating": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PainRating"
+              }
+            ],
+            "nullable": true
+          },
+          "latestPainDueDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "latestTargetPainRating": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PainRating"
+              }
+            ],
+            "nullable": true
+          },
+          "latestTargetPainDueDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "painDueDateUpdatedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "impact": {
+            "type": "string",
+            "nullable": true
+          },
+          "additionalDetails": {
+            "type": "string",
+            "nullable": true
+          },
+          "isKnownExploitedVulnerability": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "isInternetReachable": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "isLikelyExploitable": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "finalDisposition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FinalDisposition"
+              }
+            ],
+            "nullable": true
+          },
+          "acceptanceRationale": {
+            "type": "string",
+            "nullable": true
+          },
+          "overdueReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "detectability": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AssessmentRating"
+              }
+            ],
+            "nullable": true
+          },
+          "impactToOffering": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AssessmentRating"
+              }
+            ],
+            "nullable": true
+          },
+          "chainingRisk": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AssessmentRating"
+              }
+            ],
+            "nullable": true
+          },
+          "privilegeImpact": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AssessmentRating"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "readableIssueId",
+          "createdDate",
+          "createdBy",
+          "lastModifiedBy",
+          "lastModifiedDate",
+          "title",
+          "description",
+          "owners",
+          "severity",
+          "status",
+          "rootCause",
+          "correctiveAction",
+          "dueDate",
+          "source",
+          "controlDomain",
+          "closedMetadata",
+          "detectedDate",
+          "mappedControlIds",
+          "mappedRiskScenarioIds",
+          "mappedPolicyIds",
+          "customFields",
+          "template",
+          "vulnerabilityType",
+          "lastDetectedDate",
+          "initialEvaluationDate",
+          "initialPainRating",
+          "initialPainDueDate",
+          "latestEvaluationDate",
+          "latestPainRating",
+          "latestPainDueDate",
+          "latestTargetPainRating",
+          "latestTargetPainDueDate",
+          "painDueDateUpdatedDate",
+          "impact",
+          "additionalDetails",
+          "isKnownExploitedVulnerability",
+          "isInternetReachable",
+          "isLikelyExploitable",
+          "finalDisposition",
+          "acceptanceRationale",
+          "overdueReason",
+          "detectability",
+          "impactToOffering",
+          "chainingRisk",
+          "privilegeImpact"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
       "Issue": {
         "anyOf": [
           {
@@ -13595,6 +14024,9 @@
           },
           {
             "$ref": "#/components/schemas/StandardPOAM"
+          },
+          {
+            "$ref": "#/components/schemas/FedrampVulnerabilityIssue"
           }
         ]
       },
@@ -13641,7 +14073,8 @@
         "type": "string",
         "enum": [
           "STANDARD_ISSUE",
-          "STANDARD_POAM"
+          "STANDARD_POAM",
+          "FEDRAMP_VULNERABILITY"
         ]
       },
       "IssueSortField": {
@@ -29755,7 +30188,7 @@
             ]
           },
           {
-            "description": "Filter to issues matching any of the provided templates.",
+            "description": "Filter to issues matching any of the provided templates. Defaults to every template enabled for the organization. FEDRAMP_VULNERABILITY matches nothing unless FedRAMP vulnerability issues are enabled for the organization.",
             "in": "query",
             "name": "templateMatchesAny",
             "required": false,
@@ -29767,7 +30200,8 @@
             },
             "example": [
               "STANDARD_ISSUE",
-              "STANDARD_POAM"
+              "STANDARD_POAM",
+              "FEDRAMP_VULNERABILITY"
             ]
           },
           {
@@ -33512,6 +33946,7 @@
                             ],
                             "treatment": "Avoid",
                             "owner": null,
+                            "ownerAssignment": null,
                             "note": null,
                             "riskRegister": "Default",
                             "customFields": [],
@@ -33601,7 +34036,7 @@
             }
           },
           {
-            "description": "Use \"No owner\" to filter scenarios without owner assigned.",
+            "description": "Filter by user owner email address. Use \"No owner\" to filter scenarios without a valid owner assigned (scenarios with a valid team owner are excluded; unowned scenarios and scenarios whose assigned user or team is no longer valid are included).",
             "in": "query",
             "name": "ownerMatchesAny",
             "required": false,
@@ -33757,6 +34192,7 @@
                       ],
                       "treatment": "Avoid",
                       "owner": null,
+                      "ownerAssignment": null,
                       "note": null,
                       "riskRegister": "Default",
                       "customFields": [],
@@ -33855,6 +34291,7 @@
                       ],
                       "treatment": "Avoid",
                       "owner": null,
+                      "ownerAssignment": null,
                       "note": null,
                       "riskRegister": "Default",
                       "customFields": [],
@@ -33950,6 +34387,7 @@
                       ],
                       "treatment": "Avoid",
                       "owner": null,
+                      "ownerAssignment": null,
                       "note": null,
                       "riskRegister": "Default",
                       "customFields": [],
@@ -34057,6 +34495,7 @@
                       ],
                       "treatment": "Avoid",
                       "owner": null,
+                      "ownerAssignment": null,
                       "note": null,
                       "riskRegister": "Default",
                       "customFields": [],
@@ -35065,6 +35504,7 @@
                       ],
                       "treatment": "Avoid",
                       "owner": null,
+                      "ownerAssignment": null,
                       "note": null,
                       "riskRegister": "Default",
                       "customFields": [],
@@ -35238,7 +35678,9 @@
                         ],
                         "pageInfo": {
                           "hasNextPage": false,
-                          "hasPreviousPage": false
+                          "hasPreviousPage": false,
+                          "startCursor": "Q1JJVElDQUxfVlVMTl9TTEFfRFVSQVRJT05T",
+                          "endCursor": "Q1JJVElDQUxfVlVMTl9TTEFfRFVSQVRJT05T"
                         }
                       }
                     }
@@ -39645,7 +40087,9 @@
                           "description": "This is the description for the subprocessor.",
                           "location": "US, EU",
                           "purpose": "Cloud infrastructure",
-                          "url": "acme.com"
+                          "url": "acme.com",
+                          "categoryId": "core-infrastructure",
+                          "categoryName": "Core infrastructure"
                         }
                       ]
                     }
@@ -39655,7 +40099,7 @@
             }
           }
         },
-        "description": "Gets the list of subprocessors on a Trust Center.",
+        "description": "Gets the list of subprocessors on a Trust Center, in category display order with uncategorized subprocessors last.",
         "summary": "List Trust Center subprocessors",
         "tags": [
           "Trust Centers"
@@ -39699,7 +40143,9 @@
                       "description": "This is the description for the subprocessor.",
                       "location": "US, EU",
                       "purpose": "Cloud infrastructure",
-                      "url": "acme.com"
+                      "url": "acme.com",
+                      "categoryId": null,
+                      "categoryName": null
                     }
                   }
                 }
@@ -39758,7 +40204,9 @@
                       "description": "This is the description for the subprocessor.",
                       "location": "US, EU",
                       "purpose": "Cloud infrastructure",
-                      "url": "acme.com"
+                      "url": "acme.com",
+                      "categoryId": "core-infrastructure",
+                      "categoryName": "Core infrastructure"
                     }
                   }
                 }
@@ -39813,7 +40261,9 @@
                       "description": "This is the description for the subprocessor.",
                       "location": "US, EU",
                       "purpose": "Cloud infrastructure",
-                      "url": "acme.com"
+                      "url": "acme.com",
+                      "categoryId": "core-infrastructure",
+                      "categoryName": "Core infrastructure"
                     }
                   }
                 }
