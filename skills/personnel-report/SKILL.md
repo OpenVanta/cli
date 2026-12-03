@@ -30,7 +30,7 @@ Requires the `vanta` CLI on `$PATH` and a completed `vanta login`. See the `vant
 
 The roster listing returns each person's complete task summary inline — every task's own `status`, `dueDate`, `completionDate`, and `disabled` block. **One full pass over the roster is all the data this report needs**; never fetch per-person records to fill in task detail.
 
-Pagination: pass `--page-size 100` and follow `nextCursor` into `--page-cursor` until `pageInfo.hasNextPage` is false. The API allows 50 requests per minute — pace the paging loop. Add `--agent-mode` for compact output on large rosters.
+Pagination: pass `--page-size 100` and follow `endCursor` into `--page-cursor` until `pageInfo.hasNextPage` is false. The API allows 50 requests per minute — pace the paging loop. Add `--agent-mode` for compact output on large rosters.
 
 Read-only: this report never writes to Vanta. Do not call any command that offboards, updates, or sets leave.
 
