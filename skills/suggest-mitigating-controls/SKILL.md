@@ -41,7 +41,7 @@ Requires the `vanta` CLI on `$PATH` and a completed `vanta login`. See the `vant
 
 **Already-linked controls.** The linked-controls listing identifies each control by its shorthand identifier where it has one, falling back to the Vanta control ID — join on that same field. Controls already linked to the risk are still evaluated; they are marked so the reader can tell a confirmation from a new suggestion.
 
-Pagination: pass `--page-size 100` and follow `nextCursor` into `--page-cursor` until `pageInfo.hasNextPage` is false. The API allows 50 requests per minute. Add `--agent-mode` for compact output on large control libraries.
+Pagination: pass `--page-size 100` and follow `endCursor` into `--page-cursor` until `pageInfo.hasNextPage` is false. The API allows 50 requests per minute. Add `--agent-mode` for compact output on large control libraries.
 
 Recommend first, write only on confirmation: never call the commands that add, update, or delete a control on the risk scenario unless the user explicitly confirms they want a recommendation applied.
 

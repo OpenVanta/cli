@@ -59,7 +59,7 @@ vanta <resource> [sub-resource] <method> [flags]
 | `--file <PATH>` | Path to JSON payload file (or upload file for upload commands) |
 | `-o, --output <PATH>` | Save binary responses to file |
 | `--page-size <N>` | Number of results to return on list commands |
-| `--page-cursor <CURSOR>` | Pagination cursor from `nextCursor` |
+| `--page-cursor <CURSOR>` | Pagination cursor from `endCursor` |
 
 ## API Rate Limits
 

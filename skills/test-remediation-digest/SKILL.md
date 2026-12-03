@@ -66,7 +66,7 @@ remediation block giving the soonest remediate-by date and the count of
 items needing remediation. Do not fetch per-test detail for fields the
 listing already returned.
 
-Pagination: pass `--page-size 100` and follow `nextCursor` into
+Pagination: pass `--page-size 100` and follow `endCursor` into
 `--page-cursor` until `pageInfo.hasNextPage` is false. The API allows 50
 requests per minute — the per-test entity lookups in step 2 are the
 expensive part, so pace them and say so if you have to stop short. Add

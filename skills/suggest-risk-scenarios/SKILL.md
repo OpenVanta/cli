@@ -61,7 +61,7 @@ Requires the `vanta` CLI on `$PATH` and a completed `vanta login`. See the `vant
 | Workforce footprint | `vanta people list --page-size 100`, `vanta monitored-computers list --page-size 100` | Company stage, and device coverage relative to headcount |
 | Customer commitments | `vanta contracts list --page-size 100` | Whether contractual obligations exist to track |
 
-Not every command is needed on every run — pull what the user's scope calls for, and record which signals you actually retrieved. Pagination: pass `--page-size 100` and follow `nextCursor` into `--page-cursor` until `pageInfo.hasNextPage` is false. The API allows 50 requests per minute. Add `--agent-mode` for compact output.
+Not every command is needed on every run — pull what the user's scope calls for, and record which signals you actually retrieved. Pagination: pass `--page-size 100` and follow `endCursor` into `--page-cursor` until `pageInfo.hasNextPage` is false. The API allows 50 requests per minute. Add `--agent-mode` for compact output.
 
 **Read-only. Never create, update, archive, or submit a risk scenario.** This skill produces recommendations for a human to enter.
 
