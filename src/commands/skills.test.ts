@@ -23,13 +23,12 @@ async function runSkills(args: string[]): Promise<string> {
 describe("bundled skills", () => {
   const root = new URL("../../skills/", import.meta.url);
 
-  it("lists every skill and explains how to load instructions", async () => {
+  it("lists every skill without loading its instructions", async () => {
     const output = await runSkills(["list"]);
     for (const entry of await readdir(root, { withFileTypes: true })) {
       if (entry.isDirectory()) assert.ok(output.includes(`${entry.name}\n`));
     }
-    assert.match(output, /vanta skills read --name vanta/);
-    assert.match(output, /vanta skills read --name <name>/);
+    assert.ok(!output.includes("# Test Remediation Digest"));
   });
 
   it("returns complete source instructions and references without credentials or network access", async () => {

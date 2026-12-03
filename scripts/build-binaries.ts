@@ -58,6 +58,7 @@ async function main(): Promise<void> {
       "build",
       "--compile",
       `--target=${target.bun}`,
+      "--loader=.md:text",
       "--define",
       `__VANTA_VERSION__=${JSON.stringify(version)}`,
       "--outfile",

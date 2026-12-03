@@ -1,26 +1,23 @@
 import type { Command } from "commander";
-import { bundledSkills } from "../generated/skills.js";
+import { bundledSkills } from "../skills.js";
 
-const guidance = `Skills are bundled instructions for agents, available offline without signing in.
-Before working with Vanta, read the general CLI guidance:
-  vanta skills read --name vanta
-Then choose a workflow from the catalog and load its instructions:
+const guidance = `Load a skill's instructions to learn how to use it:
   vanta skills read --name <name>
-Follow the instructions for the user's task; reading a skill does not execute it.
-Each read includes the full skill and any bundled references. Use command --help
-to discover current flags before making API calls.`;
+You can load multiple skills; each call returns one skill's instructions and
+references. Follow the loaded instructions when carrying out the task.
+To describe a skill, use its catalog description instead of loading it.`;
 
 export function registerSkillsCommand(program: Command): void {
   const skills = program
     .command("skills")
-    .description("Discover and read bundled instructions for agents")
+    .description("Load skill instructions for a task")
     .addHelpText("after", `\n${guidance}`);
 
   skills
     .command("list")
     .description("List available skills and when to use them")
     .action(() => {
-      console.log(`${guidance}\n`);
+      console.log(`${guidance}\n\nAvailable skills:\n`);
       for (const skill of bundledSkills) {
         console.log(`${skill.name}\n  ${skill.description}\n`);
       }
@@ -39,11 +36,6 @@ export function registerSkillsCommand(program: Command): void {
       if (!skill) {
         throw new Error(
           `Unknown skill ${JSON.stringify(options.name)}. Run "vanta skills list" to see available names.`,
-        );
-      }
-      if (skill.name !== "vanta") {
-        console.log(
-          'Read "vanta skills read --name vanta" first for shared CLI and credential guidance.\n',
         );
       }
       console.log(skill.content.trimEnd());

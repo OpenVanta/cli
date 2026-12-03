@@ -86,24 +86,7 @@ Default scope: `vanta-api.all:read vanta-api.all:write`
 
 ## Quick start
 
-### Agent workflows
-
-Agents can discover and read guided workflows directly from the installed CLI:
-
-```bash
-vanta skills list
-vanta skills read --name vanta
-vanta skills read --name test-remediation-digest
-```
-
-Start with the general `vanta` skill, then read the skill matching your task.
-The catalog describes when to use each workflow, including vulnerability triage,
-personnel reports, control testing, and risk recommendations. Reading a skill
-prints its full Markdown instructions and bundled references for the agent to
-follow; it does not execute the workflow. Skills work offline without signing in
-and are included in both standalone binaries and the npm package.
-
-### API commands
+For guided agent workflows, run `vanta skills list`, then `vanta skills read --name <name>`.
 
 ```bash
 # List controls

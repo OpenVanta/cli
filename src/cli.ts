@@ -17,7 +17,7 @@ function buildProgram(): Command {
   program
     .name("vanta")
     .description(
-      'Vanta CLI for querying and updating resources through the Vanta API.\n\nAgents: before working with Vanta, run "vanta skills list" to discover\nguided workflows, then "vanta skills read --name vanta" for shared CLI\ninstructions. Read the matching workflow skill before starting the task.\nSkills are bundled and available offline without signing in.\n\nFor API access, run "vanta login" to sign in and save your default API base.',
+      'Vanta CLI for querying and updating resources through the Vanta API.\n\nAgents: run "vanta skills list" to find skills for your task, then load\nmatching instructions with "vanta skills read --name <name>".\n\nStart by running "vanta login" to sign in and save your default API base.',
     )
     .version(displayVersion(Version), "-V, --version", "Print the CLI version")
     .option(

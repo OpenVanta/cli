@@ -175,6 +175,9 @@ importers:
       commander:
         specifier: ^14.0.0
         version: 14.0.3
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
     devDependencies:
       '@hey-api/openapi-ts':
         specifier: ^0.99.0
@@ -197,9 +200,6 @@ importers:
       typescript:
         specifier: ^5.8.0
         version: 5.9.3
-      yaml:
-        specifier: ^2.9.1
-        version: 2.9.1
 
 packages:
 
