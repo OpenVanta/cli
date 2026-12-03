@@ -51,7 +51,7 @@ export function stubFetch(
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const req: RecordedRequest = {
       url: input instanceof Request ? input.url : String(input),
-      method: init?.method ?? "GET",
+      method: init?.method ?? (input instanceof Request ? input.method : "GET"),
       headers: new Headers(init?.headers),
       body:
         typeof init?.body === "string"
