@@ -59,7 +59,7 @@ reliably join. If neither the user listing nor the personnel roster can be
 retrieved, the active-user gate cannot run and the scan should not be
 delivered; say so rather than shipping unverified recommendations.
 
-Pagination: pass `--page-size 100` and follow `nextCursor` into
+Pagination: pass `--page-size 100` and follow `endCursor` into
 `--page-cursor` until `pageInfo.hasNextPage` is false. The API allows 50
 requests per minute — pace the paging loop.
 

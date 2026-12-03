@@ -58,7 +58,7 @@ evidence already exists. See the `vanta` skill for auth, global flags and the Cr
 | Evidence documents already attached to a control | `vanta controls list-documents --id <controlId> --page-size 100` |
 | Personnel, policy, computer, and vendor records as evidence sources | `vanta people list`, `vanta policies list`, `vanta monitored-computers list`, `vanta vendors list` |
 
-Pagination: pass `--page-size 100` and follow `nextCursor` into `--page-cursor`
+Pagination: pass `--page-size 100` and follow `endCursor` into `--page-cursor`
 until `pageInfo.hasNextPage` is false. The API allows 50 requests per minute —
 pace per-control lookups across a large library.
 
