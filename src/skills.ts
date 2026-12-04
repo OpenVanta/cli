@@ -1,4 +1,5 @@
 import { parse } from "yaml";
+import computerSecurity from "../skills/computer-security-blocker-explainer/SKILL.md";
 import controlTesting from "../skills/control-testing-procedures/SKILL.md";
 import personnel from "../skills/personnel-report/SKILL.md";
 import mitigatingControls from "../skills/suggest-mitigating-controls/SKILL.md";
@@ -17,6 +18,7 @@ type SkillSource = {
 
 export const bundledSkills = (
   [
+    { content: computerSecurity },
     { content: controlTesting },
     { content: personnel },
     { content: mitigatingControls },
