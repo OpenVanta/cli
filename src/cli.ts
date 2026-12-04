@@ -17,7 +17,7 @@ function buildProgram(): Command {
   program
     .name("vanta")
     .description(
-      'Vanta CLI for querying and updating resources through the Vanta API.\n\nAgents: run "vanta skills list" to find skills for your task, then load\nmatching instructions with "vanta skills read --name <name>".\n\nStart by running "vanta login" to sign in and save your default API base.',
+      'Vanta CLI for querying and updating resources through the Vanta API.\n\nStart by running "vanta login" to sign in and save your default API base.',
     )
     .version(displayVersion(Version), "-V, --version", "Print the CLI version")
     .option(
@@ -47,6 +47,10 @@ function buildProgram(): Command {
     .option(
       "--scope <scope>",
       "OAuth scope (default: vanta-api.all:read vanta-api.all:write)",
+    )
+    .addHelpText(
+      "after",
+      '\nRun "vanta skills list" to discover skills that can help you use the CLI for certain tasks.',
     );
 
   const getFlags = (): GlobalFlags => {
