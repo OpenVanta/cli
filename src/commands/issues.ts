@@ -62,7 +62,7 @@ export function registerIssuesCommand(
       )
       .option(
         "--template-matches-any <template>",
-        "Filter to issues matching any of the provided templates: STANDARD_ISSUE, STANDARD_POAM (repeatable)",
+        "Filter to issues matching any of the provided templates. Defaults to every template enabled for the organization. FEDRAMP_VULNERABILITY matches nothing unless FedRAMP vulnerability issues are enabled for the organization: STANDARD_ISSUE, STANDARD_POAM, FEDRAMP_VULNERABILITY (repeatable)",
         collectString,
         [] as string[],
       )

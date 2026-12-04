@@ -43,7 +43,7 @@ Read-only: this report never writes to Vanta. Do not call any command that offbo
 
 ### Run in order.
 
-1. **Pull the roster.** Page to the end and capture every record with its task summary. Record the total count of ALL records evaluated before any exclusions. There is no server-side employment-status filter, so apply the scoping yourself: from each record's employment status, retain only `CURRENT` and `ON_LEAVE`. Exclude and count everyone else — `UPCOMING` (not yet started), `FORMER` (departed), `INACTIVE` (deactivated) — along with service accounts. Default to exclude: any employment status you cannot confidently read as current or on-leave is excluded and recorded as an integrity exception. Never assume in-scope.
+1. **Pull the roster.** Page to the end and capture every record with its task summary. Record the total count of ALL records evaluated before any exclusions. Do not use the server-side employment-status filter because this report must count excluded records. Apply the scoping yourself: from each record's employment status, retain only `CURRENT` and `ON_LEAVE`. Exclude and count everyone else — `UPCOMING` (not yet started), `FORMER` (departed), `INACTIVE` (deactivated) — along with service accounts. Default to exclude: any employment status you cannot confidently read as current or on-leave is excluded and recorded as an integrity exception. Never assume in-scope.
 
 2. **Filter to candidates.** Keep only in-scope people whose overall task-summary status is `OVERDUE` or `DUE_SOON`. Record the count of in-scope people whose overall status is `COMPLETE`, and the count whose status is `PAUSED` or `NONE`. If there are no in-scope people with `OVERDUE` or `DUE_SOON`, skip steps 3 and 4 and proceed to Step 5.
 
