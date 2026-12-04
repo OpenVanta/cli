@@ -18,7 +18,13 @@ export function collectString(value: string, previous: string[]): string[] {
 
 export function addPaginationOptions(cmd: Command): Command {
   return cmd
-    .option("--page-size <n>", "Number of results to return", parsePageSize)
+    .option("--page-size <n>", "Number of results to return", (v) => {
+      const size = Number(v);
+      if (!/^[+-]?\d+$/.test(v) || !Number.isSafeInteger(size)) {
+        throw new Error("invalid --page-size: expected an integer");
+      }
+      return size;
+    })
     .option("--page-cursor <cursor>", "Pagination cursor");
 }
 
@@ -225,14 +231,6 @@ export async function writeDownloadedMedia(
   throw new Error(
     `unsupported media response type: ${Object.prototype.toString.call(data)}`,
   );
-}
-
-export function parsePageSize(value: string): number {
-  const size = Number(value);
-  if (!/^[+-]?\d+$/.test(value) || !Number.isSafeInteger(size)) {
-    throw new Error("invalid --page-size: expected an integer");
-  }
-  return size;
 }
 
 // Wrap only endpoint failures: local input, transport, auth and rate-limit

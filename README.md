@@ -168,7 +168,3 @@ VANTA_VERSION=0.2.0 pnpm build:binaries
 ```
 
 The typed API client is generated from [`api-spec.json`](api-spec.json) with [`@hey-api/openapi-ts`](https://heyapi.dev/).
-
-Experimental endpoints use `vanta experimental <operation-id>` (the OpenAPI operation ID in kebab case). They may change or disappear without notice. Endpoint failures include compatibility guidance and retain the original API error; authentication, rate-limit, and transport failures keep their normal diagnostics. The namespace is included when the build's spec contains experimental endpoints.
-
-Command source is generated in [vanta-cli-codegen](https://github.com/VantaInc/vanta-cli-codegen); this repository contains the CLI runtime and generated command files.
