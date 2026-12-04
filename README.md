@@ -86,6 +86,8 @@ Default scope: `vanta-api.all:read vanta-api.all:write`
 
 ## Quick start
 
+For guided agent workflows, run `vanta skills list`, then `vanta skills read --name <name>`.
+
 ```bash
 # List controls
 vanta controls list --page-size 50

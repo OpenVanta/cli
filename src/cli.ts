@@ -4,6 +4,7 @@ import { registerApiCommands } from "./commands/index.js";
 import { registerLoginCommand } from "./commands/login.js";
 import { registerLogoutCommand } from "./commands/logout.js";
 import { registerVersionCommand } from "./commands/version.js";
+import { registerSkillsCommand } from "./commands/skills.js";
 import {
   finishBackgroundUpdateCheck,
   startBackgroundUpdateCheck,
@@ -46,6 +47,10 @@ function buildProgram(): Command {
     .option(
       "--scope <scope>",
       "OAuth scope (default: vanta-api.all:read vanta-api.all:write)",
+    )
+    .addHelpText(
+      "after",
+      '\nRun "vanta skills list" to discover skills that can help you use the CLI for certain tasks.',
     );
 
   const getFlags = (): GlobalFlags => {
@@ -74,7 +79,8 @@ function buildProgram(): Command {
     };
   };
 
-  program.hook("preAction", () => {
+  program.hook("preAction", (_command, actionCommand) => {
+    if (actionCommand.parent?.name() === "skills") return;
     startBackgroundUpdateCheck({ agentMode: getFlags().agentMode });
   });
   program.hook("postAction", async () => {
@@ -84,6 +90,7 @@ function buildProgram(): Command {
   registerLoginCommand(program, getFlags);
   registerLogoutCommand(program, getFlags);
   registerVersionCommand(program);
+  registerSkillsCommand(program);
   registerApiCommands(program, getFlags);
 
   return program;
