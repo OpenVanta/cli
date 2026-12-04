@@ -232,3 +232,37 @@ export async function writeDownloadedMedia(
     `unsupported media response type: ${Object.prototype.toString.call(data)}`,
   );
 }
+
+// Wrap only endpoint failures: local input, transport, auth and rate-limit
+// errors retain their original diagnostics.
+export async function experimentalRequest<
+  T extends { error?: unknown; response?: Response },
+>(command: string, call: () => Promise<T>): Promise<T> {
+  process.stderr.write(
+    "Experimental: these endpoints may change or be removed without prior notice. Commands may require a CLI update.\n",
+  );
+  const result = await call();
+  if (
+    result.error &&
+    result.response &&
+    ![401, 403, 429].includes(result.response.status)
+  ) {
+    const error = result.error;
+    const details =
+      error instanceof Error
+        ? error.message
+        : typeof error === "string"
+          ? error
+          : JSON.stringify(error, null, 2);
+    const outcome = [404, 405, 410].includes(result.response.status)
+      ? "is unavailable"
+      : "failed";
+    throw new Error(
+      `Experimental command "vanta experimental ${command}" ${outcome} (HTTP ${result.response.status}).\n` +
+        "The underlying experimental endpoint may have changed or been removed, so this command may no longer be available. Update the Vanta CLI and try again.\n" +
+        `API error: ${details || result.response.statusText || "No error details returned"}`,
+      { cause: error },
+    );
+  }
+  return result;
+}
