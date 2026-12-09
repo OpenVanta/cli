@@ -11,6 +11,7 @@ import {
   startAssessmentForVendor,
   getAssessmentById,
   uploadDocumentForAssessment,
+  inviteToAssessment,
   listAssessmentQuestions,
   listVendorDocuments,
   uploadDocumentToVendor,
@@ -34,6 +35,7 @@ import type {
   UpdateVendorData,
   GetAssessmentsByVendorIdData,
   StartAssessmentForVendorData,
+  InviteToAssessmentData,
   ListVendorExternalFindingsData,
   CreateVendorFindingData,
   UpdateVendorFindingData,
@@ -291,6 +293,33 @@ export function registerVendorsCommand(
         );
       },
     );
+
+  addJsonFileOptions(
+    vendors
+      .command("create-assessment-invitation")
+      .description("Create a vendor assessment invitation")
+      .requiredOption("--id <id>", "Vendor ID")
+      .requiredOption("--assessment-id <id>", "Assessment ID"),
+  ).action(
+    async (opts: {
+      id: string;
+      assessmentId: string;
+      json?: string;
+      file?: string;
+    }) => {
+      const body = (await readJSONPayload(
+        opts.json,
+        opts.file,
+      )) as InviteToAssessmentData["body"];
+      await runSdk(getFlags, (api) =>
+        inviteToAssessment({
+          client: api.client,
+          path: { vendorId: opts.id, assessmentId: opts.assessmentId },
+          body,
+        }),
+      );
+    },
+  );
 
   addPaginationOptions(
     vendors

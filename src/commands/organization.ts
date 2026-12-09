@@ -1,6 +1,16 @@
 import type { Command } from "commander";
-import { getOrganization, getCompanyProfile } from "../generated/sdk.gen.js";
-import { runSdk, type GetFlags } from "./helpers.js";
+import {
+  getOrganization,
+  getCompanyProfile,
+  updateCompanyProfile,
+} from "../generated/sdk.gen.js";
+import type { UpdateCompanyProfileData } from "../generated/types.gen.js";
+import {
+  addJsonFileOptions,
+  readJSONPayload,
+  runSdk,
+  type GetFlags,
+} from "./helpers.js";
 
 export function registerOrganizationCommand(
   program: Command,
@@ -25,4 +35,18 @@ export function registerOrganizationCommand(
         getCompanyProfile({ client: api.client }),
       );
     });
+
+  addJsonFileOptions(
+    organization
+      .command("update-company-profile")
+      .description("Update the company profile"),
+  ).action(async (opts: { json?: string; file?: string }) => {
+    const body = (await readJSONPayload(
+      opts.json,
+      opts.file,
+    )) as UpdateCompanyProfileData["body"];
+    await runSdk(getFlags, (api) =>
+      updateCompanyProfile({ client: api.client, body }),
+    );
+  });
 }

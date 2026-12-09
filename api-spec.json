@@ -3603,6 +3603,118 @@
         "type": "object",
         "additionalProperties": false
       },
+      "VendorAssessmentInvitationQueueStatus": {
+        "type": "string",
+        "enum": [
+          "QUEUED",
+          "NOT_QUEUED",
+          "UNCONFIRMED"
+        ]
+      },
+      "VendorAssessmentInvitationRecipientResult": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address submitted in the request."
+          },
+          "queueStatus": {
+            "$ref": "#/components/schemas/VendorAssessmentInvitationQueueStatus",
+            "description": "QUEUED confirms the email was queued. NOT_QUEUED means queuing never started.\nUNCONFIRMED means queuing could not be confirmed and the email may still be sent."
+          }
+        },
+        "required": [
+          "email",
+          "queueStatus"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "VendorAssessmentInvitationResult": {
+        "properties": {
+          "assessmentId": {
+            "type": "string",
+            "description": "ID of the assessment the recipients were invited to."
+          },
+          "emailAllowList": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Email addresses with access to this vendor's assessments for the same\naudience, including the invited addresses."
+          },
+          "domainAllowList": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Email domains with access to this vendor's assessments for the same audience."
+          },
+          "recipientResults": {
+            "items": {
+              "$ref": "#/components/schemas/VendorAssessmentInvitationRecipientResult"
+            },
+            "type": "array",
+            "description": "Queue status for each distinct email address in the request."
+          }
+        },
+        "required": [
+          "assessmentId",
+          "emailAllowList",
+          "domainAllowList",
+          "recipientResults"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "VendorAssessmentInvitationAccessScope": {
+        "type": "string",
+        "enum": [
+          "EMAIL",
+          "DOMAIN"
+        ],
+        "description": "EMAIL gives access to this address only. DOMAIN gives access to anyone with\nan address at this email's domain."
+      },
+      "VendorAssessmentInvitationRecipient": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "ASCII email address to invite, for example `security@example.com`.\nEncode internationalized domains as Punycode."
+          },
+          "accessScope": {
+            "$ref": "#/components/schemas/VendorAssessmentInvitationAccessScope",
+            "description": "EMAIL gives access to this address only. DOMAIN gives access to anyone\nwith an address at this email's domain."
+          }
+        },
+        "required": [
+          "email",
+          "accessScope"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "InviteToVendorAssessmentInput": {
+        "properties": {
+          "emailRecipients": {
+            "items": {
+              "$ref": "#/components/schemas/VendorAssessmentInvitationRecipient"
+            },
+            "type": "array",
+            "description": "The email addresses to invite to the assessment.",
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "message": {
+            "type": "string",
+            "description": "Message to include in the Vanta Exchange invitation email.",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "emailRecipients"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
       "ScheduleVendorAssessmentStatus": {
         "description": "Outcome of scheduling a vendor assessment due date:\n- SCHEDULED: The due date was set on the vendor's next not-yet-started assessment.\n- UNCHANGED: The requested due date was already set on the assessment.\n- SKIPPED: The update was not applied; see `reason` for why.\n- FAILED: Vanta could not confirm the due date was saved.",
         "enum": [
@@ -7348,6 +7460,7 @@
           "standard": {
             "type": "string",
             "enum": [
+              "aescsf",
               "aiact",
               "aiuc1",
               "aiuc1_26q3",
@@ -7435,6 +7548,7 @@
           "standard": {
             "type": "string",
             "enum": [
+              "aescsf",
               "aiact",
               "aiuc1",
               "aiuc1_26q3",
@@ -32003,6 +32117,82 @@
           }
         ],
         "parameters": []
+      },
+      "patch": {
+        "operationId": "UpdateCompanyProfile",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyProfile"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "displayName": "Example",
+                      "legalName": "Example, Inc.",
+                      "mailingAddress": "123 Main St, San Francisco, CA 94105",
+                      "telephone": "+1 415 555 0100",
+                      "websiteUrl": "https://example.com",
+                      "urls": [
+                        "https://app.example.com"
+                      ],
+                      "USCompany": true,
+                      "emailDomain": "example.com",
+                      "companySize": "51-100",
+                      "operatingRegions": [
+                        "north-america",
+                        "europe"
+                      ],
+                      "workplaceTypes": [
+                        "company-office",
+                        "home"
+                      ],
+                      "physicalDataCenters": false,
+                      "boardOfDirectors": true,
+                      "portableDevices": true,
+                      "externalSupport": false,
+                      "sensitiveDataTypes": [
+                        "pii"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Updates the token's organization's company profile and returns it.\n\n- Omitted fields keep their values. Fields can't be cleared.\n- For an organization using the SOC 2 guide, changing `workplaceTypes`,\n\n  `externalSupport`, `physicalDataCenters`, `portableDevices`, or\n  `sensitiveDataTypes` can re-run control scoping, which adds or removes\n  controls. For other organizations, an update doesn't change controls.\n- Requires `vanta-api.all:write`. A change made with an application token is\n\n  credited to the application instead of a user.",
+        "summary": "Update company profile",
+        "tags": [
+          "Organization"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCompanyProfileInput"
+              },
+              "example": {
+                "legalName": "Example, Inc.",
+                "companySize": "51-100",
+                "operatingRegions": [
+                  "north-america",
+                  "europe"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/people": {
@@ -35651,6 +35841,341 @@
           }
         ],
         "parameters": []
+      }
+    },
+    "/risk-tasks": {
+      "get": {
+        "operationId": "ListRiskTasks",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_RiskTask_"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "results": {
+                        "data": [
+                          {
+                            "id": "66f1c2a9e4b0a1b2c3d4e5f6",
+                            "title": "Rotate production database credentials",
+                            "description": "Rotate production database credentials",
+                            "status": "OPEN",
+                            "dueDate": "2026-11-01T00:00:00.000Z",
+                            "completionDate": null,
+                            "owner": "alex@example.com",
+                            "riskScenarioIds": [
+                              "credential-leak"
+                            ],
+                            "externalTicket": null,
+                            "note": "Coordinate the rotation with the platform team.",
+                            "creationDate": "2026-09-15T14:03:11.000Z",
+                            "modificationDate": "2026-09-20T09:12:45.000Z"
+                          }
+                        ],
+                        "pageInfo": {
+                          "hasNextPage": false,
+                          "hasPreviousPage": false,
+                          "startCursor": "eyJpIjowfQ==",
+                          "endCursor": "eyJpIjowfQ=="
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "List the tasks in your risk scenarios' treatment plans, oldest first.\n\nReturns every risk task you can view, including tasks linked only to\narchived risk scenarios and tasks linked to none.",
+        "summary": "List risk tasks",
+        "tags": [
+          "Risk Tasks"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PageSize"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageCursor",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PageCursor"
+            }
+          },
+          {
+            "description": "Only return tasks linked to at least one of these risk scenarios. Give each risk scenario's `riskId`, as `riskScenarioIds` lists it, or its object ID. When several risk scenarios share a `riskId`, it names the one that isn't archived, or else the one archived first. A value that names no risk scenario you can view matches no task.",
+            "in": "query",
+            "name": "riskScenarioIdMatchesAny",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/risk-tasks/{riskTaskId}": {
+      "get": {
+        "operationId": "GetRiskTask",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskTask"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "id": "66f1c2a9e4b0a1b2c3d4e5f6",
+                      "title": "Rotate production database credentials",
+                      "description": "Rotate production database credentials",
+                      "status": "OPEN",
+                      "dueDate": "2026-11-01T00:00:00.000Z",
+                      "completionDate": null,
+                      "owner": "alex@example.com",
+                      "riskScenarioIds": [
+                        "credential-leak"
+                      ],
+                      "externalTicket": null,
+                      "note": "Coordinate the rotation with the platform team.",
+                      "creationDate": "2026-09-15T14:03:11.000Z",
+                      "modificationDate": "2026-09-20T09:12:45.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Get one task from a risk scenario's treatment plan.\n\nReturns 404 if the task does not exist or you cannot view it.",
+        "summary": "Get risk task by ID",
+        "tags": [
+          "Risk Tasks"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "riskTaskId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "UpdateRiskTask",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskTask"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "id": "66f1c2a9e4b0a1b2c3d4e5f6",
+                      "title": "Rotate production database credentials",
+                      "description": "Rotate production database credentials",
+                      "status": "OPEN",
+                      "dueDate": "2026-11-01T00:00:00.000Z",
+                      "completionDate": null,
+                      "owner": "alex@example.com",
+                      "riskScenarioIds": [
+                        "credential-leak"
+                      ],
+                      "externalTicket": null,
+                      "note": "Coordinate the rotation with the platform team.",
+                      "creationDate": "2026-09-15T14:03:11.000Z",
+                      "modificationDate": "2026-09-20T09:12:45.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Change a risk task's due date.\n\nReturns 404 if the task does not exist or you cannot change it.",
+        "summary": "Update a risk task",
+        "tags": [
+          "Risk Tasks"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "riskTaskId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRiskTaskInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/risk-tasks/{riskTaskId}/complete": {
+      "post": {
+        "operationId": "CompleteRiskTask",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskTask"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "id": "66f1c2a9e4b0a1b2c3d4e5f6",
+                      "title": "Rotate production database credentials",
+                      "description": "Rotate production database credentials",
+                      "status": "CLOSED",
+                      "dueDate": "2026-11-01T00:00:00.000Z",
+                      "completionDate": "2026-10-28T16:42:07.000Z",
+                      "owner": "alex@example.com",
+                      "riskScenarioIds": [
+                        "credential-leak"
+                      ],
+                      "externalTicket": null,
+                      "note": "Coordinate the rotation with the platform team.",
+                      "creationDate": "2026-09-15T14:03:11.000Z",
+                      "modificationDate": "2026-10-28T16:42:07.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Mark a risk task complete.\n\nA task that is already complete is returned unchanged. A task tracked in\na task tracker can't be completed here: close its ticket instead.\n\nReturns 404 if the task does not exist or you cannot change it.",
+        "summary": "Complete a risk task",
+        "tags": [
+          "Risk Tasks"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "riskTaskId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteRiskTaskInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/risk-tasks/{riskTaskId}/reopen": {
+      "post": {
+        "operationId": "ReopenRiskTask",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskTask"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "id": "66f1c2a9e4b0a1b2c3d4e5f6",
+                      "title": "Rotate production database credentials",
+                      "description": "Rotate production database credentials",
+                      "status": "OPEN",
+                      "dueDate": "2026-11-01T00:00:00.000Z",
+                      "completionDate": null,
+                      "owner": "alex@example.com",
+                      "riskScenarioIds": [
+                        "credential-leak"
+                      ],
+                      "externalTicket": null,
+                      "note": "Coordinate the rotation with the platform team.",
+                      "creationDate": "2026-09-15T14:03:11.000Z",
+                      "modificationDate": "2026-09-20T09:12:45.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Mark a completed risk task as not complete.\n\nA task that isn't complete is returned unchanged. A task tracked in a\ntask tracker can't be reopened here: reopen its ticket instead.\n\nReturns 404 if the task does not exist or you cannot change it.",
+        "summary": "Reopen a risk task",
+        "tags": [
+          "Risk Tasks"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "riskTaskId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/sla-settings": {
@@ -44495,6 +45020,80 @@
                   "file",
                   "type"
                 ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/vendors/{vendorId}/assessments/{assessmentId}/invitations": {
+      "post": {
+        "operationId": "InviteToAssessment",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorAssessmentInvitationResult"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "assessmentId": "6501f8a2b3c4d5e6f7a8b9c0",
+                      "emailAllowList": [
+                        "security@vendor.example"
+                      ],
+                      "domainAllowList": [
+                        "vendor.example"
+                      ],
+                      "recipientResults": [
+                        {
+                          "email": "security@vendor.example",
+                          "queueStatus": "QUEUED"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Sends invitations for the assessment. Recipients get Vanta Exchange access\nto this vendor's assessments for the same audience (vendor contacts or\ninternal employees). DOMAIN access also grants access to anyone with an\naddress at the recipient's email domain.\n\nInvitations sent with a user's token come from that user. Invitations\nsent with an application token come from Vanta and name the assessment\nowner, when the owner is a user, as the point of contact.\n\nThe response includes the queue status for each recipient. Access is\ngranted even when an invitation could not be queued.\n\nRequires permission to manage the assessment.\n\nReturns 403 Forbidden when the caller cannot manage the assessment.\nReturns 404 Not Found when the vendor or assessment is missing, or the\nassessment is outside the caller's organization, vendor, or audit scope.\nReturns 422 Unprocessable Entity when an email address is invalid, the\nassessment is not in progress, or it has no evidence requests or external\nquestionnaires.",
+        "summary": "Invite vendor contacts to assessment",
+        "tags": [
+          "Vendors"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vendorId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "assessmentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteToVendorAssessmentInput"
               }
             }
           }
