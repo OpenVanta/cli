@@ -27,6 +27,7 @@ import { registerCustomerTrustCommand } from "./customer-trust.js";
 import { registerKnowledgeBaseCommand } from "./knowledge-base.js";
 import { registerTrustCentersCommand } from "./trust-centers.js";
 import { registerCustomAssetsCommand } from "./custom-assets.js";
+import { registerExperimentalCommand } from "./experimental.js";
 import { registerFourthPartiesCommand } from "./fourth-parties.js";
 import { registerOrganizationCommand } from "./organization.js";
 import { registerRiskRegistersCommand } from "./risk-registers.js";
@@ -75,6 +76,7 @@ export function registerApiCommands(
   registerKnowledgeBaseCommand(program, getFlags);
   registerTrustCentersCommand(program, getFlags);
   registerCustomAssetsCommand(program, getFlags);
+  registerExperimentalCommand(program, getFlags);
   registerFourthPartiesCommand(program, getFlags);
   registerOrganizationCommand(program, getFlags);
   registerRiskRegistersCommand(program, getFlags);
