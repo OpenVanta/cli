@@ -247,10 +247,11 @@ export function registerTrustCentersCommand(
       json?: string;
       file?: string;
     }) => {
-      const body = (await readJSONPayload(
-        opts.json,
-        opts.file,
-      )) as DenyTrustCenterAccessRequestData["body"];
+      const body = (
+        opts.json !== undefined || opts.file !== undefined
+          ? await readJSONPayload(opts.json, opts.file)
+          : undefined
+      ) as DenyTrustCenterAccessRequestData["body"];
       await runSdk(getFlags, (api) =>
         denyTrustCenterAccessRequest({
           client: api.client,

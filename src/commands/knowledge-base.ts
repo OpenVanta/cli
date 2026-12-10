@@ -160,10 +160,11 @@ export function registerKnowledgeBaseCommand(
       .description("Verify an Answer Library entry")
       .requiredOption("--id <id>", "Answer Library entry ID"),
   ).action(async (opts: { id: string; json?: string; file?: string }) => {
-    const body = (await readJSONPayload(
-      opts.json,
-      opts.file,
-    )) as VerifyAnswerLibraryEntryRouteData["body"];
+    const body = (
+      opts.json !== undefined || opts.file !== undefined
+        ? await readJSONPayload(opts.json, opts.file)
+        : undefined
+    ) as VerifyAnswerLibraryEntryRouteData["body"];
     await runSdk(getFlags, (api) =>
       verifyAnswerLibraryEntryRoute({
         client: api.client,
@@ -404,10 +405,11 @@ export function registerKnowledgeBaseCommand(
       .description("Verify a Knowledge Base resource")
       .requiredOption("--id <id>", "Knowledge Base resource ID"),
   ).action(async (opts: { id: string; json?: string; file?: string }) => {
-    const body = (await readJSONPayload(
-      opts.json,
-      opts.file,
-    )) as VerifyKnowledgeBaseResourceData["body"];
+    const body = (
+      opts.json !== undefined || opts.file !== undefined
+        ? await readJSONPayload(opts.json, opts.file)
+        : undefined
+    ) as VerifyKnowledgeBaseResourceData["body"];
     await runSdk(getFlags, (api) =>
       verifyKnowledgeBaseResource({
         client: api.client,
