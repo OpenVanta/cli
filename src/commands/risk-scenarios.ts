@@ -4,6 +4,7 @@ import {
   getRiskScenario,
   createRiskScenario,
   updateRiskScenario,
+  archiveRiskScenario,
   cancelRiskScenarioApprovalRequest,
   listRiskScenarioControls,
   createRiskScenarioControl,
@@ -16,6 +17,8 @@ import {
   addCustomAssetMappings,
   removeCustomAssetMappings,
   listEnterpriseRiskMappings,
+  addEnterpriseRiskMappings,
+  removeEnterpriseRiskMappings,
   listIntegrationMappings,
   addIntegrationMappings,
   removeIntegrationMappings,
@@ -37,6 +40,8 @@ import type {
   RemoveAccountMappingsData,
   AddCustomAssetMappingsData,
   RemoveCustomAssetMappingsData,
+  AddEnterpriseRiskMappingsData,
+  RemoveEnterpriseRiskMappingsData,
   AddIntegrationMappingsData,
   RemoveIntegrationMappingsData,
   AddIssueMappingsData,
@@ -216,6 +221,19 @@ export function registerRiskScenariosCommand(
       }),
     );
   });
+
+  riskScenarios
+    .command("archive")
+    .description("Archive a risk scenario")
+    .requiredOption("--id <id>", "Risk scenario ID")
+    .action(async (opts: { id: string }) => {
+      await runSdk(getFlags, (api) =>
+        archiveRiskScenario({
+          client: api.client,
+          path: { riskScenarioId: opts.id },
+        }),
+      );
+    });
 
   riskScenarios
     .command("cancel-approval-request")
@@ -418,8 +436,8 @@ export function registerRiskScenariosCommand(
   });
 
   riskScenarios
-    .command("list-mapping-enterprise-risk")
-    .description("List enterprise risk mapped to a risk scenario")
+    .command("list-mapping-enterprise-risks")
+    .description("List enterprise risks mapped to a risk scenario")
     .requiredOption("--id <id>", "Risk scenario ID")
     .action(async (opts: { id: string }) => {
       await runSdk(getFlags, (api) =>
@@ -429,6 +447,44 @@ export function registerRiskScenariosCommand(
         }),
       );
     });
+
+  addJsonFileOptions(
+    riskScenarios
+      .command("add-mapping-enterprise-risks")
+      .description("Add enterprise risk mappings to a risk scenario")
+      .requiredOption("--id <id>", "Risk scenario ID"),
+  ).action(async (opts: { id: string; json?: string; file?: string }) => {
+    const body = (await readJSONPayload(
+      opts.json,
+      opts.file,
+    )) as AddEnterpriseRiskMappingsData["body"];
+    await runSdk(getFlags, (api) =>
+      addEnterpriseRiskMappings({
+        client: api.client,
+        path: { riskScenarioId: opts.id },
+        body,
+      }),
+    );
+  });
+
+  addJsonFileOptions(
+    riskScenarios
+      .command("remove-mapping-enterprise-risks")
+      .description("Remove enterprise risk mappings from a risk scenario")
+      .requiredOption("--id <id>", "Risk scenario ID"),
+  ).action(async (opts: { id: string; json?: string; file?: string }) => {
+    const body = (await readJSONPayload(
+      opts.json,
+      opts.file,
+    )) as RemoveEnterpriseRiskMappingsData["body"];
+    await runSdk(getFlags, (api) =>
+      removeEnterpriseRiskMappings({
+        client: api.client,
+        path: { riskScenarioId: opts.id },
+        body,
+      }),
+    );
+  });
 
   addPaginationOptions(
     riskScenarios

@@ -7487,6 +7487,7 @@
               "hipaa",
               "hitruste1",
               "iso9001",
+              "iso9001_2026",
               "iso27001",
               "iso27001_2022",
               "iso27017",
@@ -7575,6 +7576,7 @@
               "hipaa",
               "hitruste1",
               "iso9001",
+              "iso9001_2026",
               "iso27001",
               "iso27001_2022",
               "iso27017",
@@ -10737,6 +10739,42 @@
         "type": "object",
         "additionalProperties": false
       },
+      "AddRiskScenarioEnterpriseRiskMappingsInput": {
+        "properties": {
+          "enterpriseRiskIdsToLink": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Enterprise risk IDs to link. Each entry may be the enterprise risk's Risk ID or object ID. Repeated IDs in this request are deduplicated.",
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "enterpriseRiskIdsToLink"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "RemoveRiskScenarioEnterpriseRiskMappingsInput": {
+        "properties": {
+          "enterpriseRiskIdsToUnlink": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Enterprise risk IDs to unlink. Each entry may be the enterprise risk's Risk ID or object ID. Repeated IDs in this request are deduplicated.",
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "enterpriseRiskIdsToUnlink"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
       "RiskScenarioCustomAssetMapping": {
         "properties": {
           "customAssetId": {
@@ -11222,6 +11260,10 @@
         ],
         "type": "object",
         "additionalProperties": false
+      },
+      "PolicyDownloadBody": {
+        "type": "string",
+        "format": "binary"
       },
       "NotificationFrequency.DAILY": {
         "title": "NotificationFrequency.DAILY",
@@ -19491,6 +19533,71 @@
         "type": "object",
         "additionalProperties": false
       },
+      "CustomAgentTriggerEventInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "An event's display name as returned by the list endpoint, for example \"GRC document created\"."
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "CustomAgentTriggerInput": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "SCHEDULE",
+              "EVENT",
+              "MANUAL"
+            ],
+            "description": "SCHEDULE runs on a cron schedule, EVENT runs when the event happens, and MANUAL runs only when someone starts it. The same values as a custom agent's trigger type."
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/CustomAgentSchedule",
+            "description": "The schedule for a SCHEDULE trigger. Required for SCHEDULE; omit for EVENT and MANUAL. Daily, weekday, weekly, monthly, quarterly and yearly schedules are accepted, for example \"0 9 * * 1\" for 9:00 every Monday or \"0 9 15 * *\" for 9:00 on the 15th of each month."
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/CustomAgentTriggerEventInput"
+            },
+            "type": "array",
+            "description": "The event that starts a run for an EVENT trigger, as a list with exactly one entry. Required for EVENT; omit for SCHEDULE and MANUAL."
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "CreateCustomAgentInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The custom agent's display name, 1 to 75 characters after trimming."
+          },
+          "prompt": {
+            "type": "string",
+            "description": "The instructions the custom agent follows each time it runs, 1 to 20,000 characters after trimming."
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/CustomAgentTriggerInput",
+            "description": "What starts a run: a schedule, one event, or only a manual run."
+          }
+        },
+        "required": [
+          "name",
+          "prompt",
+          "trigger"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
       "ControlDomain": {
         "enum": [
           "ARTIFICIAL_&_AUTONOMOUS_TECHNOLOGY",
@@ -27323,6 +27430,64 @@
           }
         ],
         "x-vanta-experimental": true
+      },
+      "post": {
+        "operationId": "CreateCustomAgent",
+        "responses": {
+          "201": {
+            "description": "Custom agent created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomAgent"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "id": "6650f0c2a1b2c3d4e5f60718",
+                      "name": "Weekly vendor review",
+                      "description": null,
+                      "prompt": "Review each vendor added this week and flag any without a completed security review.",
+                      "status": "ACTIVE",
+                      "trigger": {
+                        "type": "SCHEDULE",
+                        "schedule": {
+                          "cronExpression": "0 9 * * 1",
+                          "timezone": "America/New_York"
+                        },
+                        "events": null
+                      },
+                      "creationDate": "2026-06-19T09:00:00.000Z",
+                      "updatedDate": "2026-06-19T09:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Experimental endpoint. This endpoint may change or be removed without prior notice. It is not covered by the stable API compatibility contract.\n\nCreates a custom agent that runs its instructions on a daily, weekday, weekly, monthly, quarterly or yearly schedule, when an event happens, or only when someone runs it. The agent is created for you, starts active, and runs with your access.",
+        "summary": "Create a custom agent",
+        "tags": [
+          "Custom Agents"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomAgentInput"
+              }
+            }
+          }
+        },
+        "x-vanta-experimental": true
       }
     },
     "/fourth-parties": {
@@ -34884,6 +35049,36 @@
         }
       }
     },
+    "/risk-scenarios/{riskScenarioId}/archive": {
+      "post": {
+        "operationId": "ArchiveRiskScenario",
+        "responses": {
+          "204": {
+            "description": "Risk scenario archived"
+          }
+        },
+        "description": "Archive a risk scenario. Archived risk scenarios are left out of list\nresults unless `includeIgnored` is set, and can't be updated until they\nare unarchived in Vanta.\n\nSupply the risk scenario's Risk ID or object ID. Archiving a risk\nscenario that is already archived succeeds and updates its archive date.",
+        "summary": "Archive risk scenario",
+        "tags": [
+          "Risk Scenarios"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "riskScenarioId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/risk-scenarios/{riskScenarioId}/cancel-approval-request": {
       "post": {
         "operationId": "CancelRiskScenarioApprovalRequest",
@@ -35504,6 +35699,82 @@
             }
           }
         ]
+      },
+      "post": {
+        "operationId": "AddEnterpriseRiskMappings",
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        },
+        "description": "Link enterprise risks to a risk scenario. Supply the risk scenario's Risk\nID or object ID in the path, and each enterprise risk's Risk ID or object\nID in the request body. Repeated IDs within the request are deduplicated,\nand enterprise risks that are already linked are left unchanged. Every\ntarget must exist, be viewable by the caller, and be an active enterprise\nrisk with no parent of its own, and the path scenario cannot itself be an\nenterprise risk; otherwise no mappings are added. A risk scenario can be\nlinked to only one enterprise risk unless the organization allows multiple\nenterprise risk parents.",
+        "summary": "Bulk add enterprise risk mappings",
+        "tags": [
+          "Risk Scenarios"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "riskScenarioId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddRiskScenarioEnterpriseRiskMappingsInput"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "RemoveEnterpriseRiskMappings",
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        },
+        "description": "Unlink enterprise risks from a risk scenario, preserving other mappings.\nSupply the risk scenario's Risk ID or object ID in the path, and each\nenterprise risk's Risk ID or object ID in the request body. Repeated IDs\nwithin the request are deduplicated, and IDs that are not currently linked\nare left unchanged. Every ID must exist and be viewable by the caller;\notherwise no mappings are removed.",
+        "summary": "Bulk remove enterprise risk mappings",
+        "tags": [
+          "Risk Scenarios"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "riskScenarioId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveRiskScenarioEnterpriseRiskMappingsInput"
+              }
+            }
+          }
+        }
       }
     },
     "/risk-scenarios/{riskScenarioId}/mappings/integrations": {
