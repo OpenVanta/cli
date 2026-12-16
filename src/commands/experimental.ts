@@ -1,6 +1,13 @@
 import type { Command } from "commander";
-import { listCustomAgents } from "../generated/sdk.gen.js";
-import { experimentalRequest, runSdk, type GetFlags } from "./helpers.js";
+import { listCustomAgents, createCustomAgent } from "../generated/sdk.gen.js";
+import type { CreateCustomAgentData } from "../generated/types.gen.js";
+import {
+  addJsonFileOptions,
+  experimentalRequest,
+  readJSONPayload,
+  runSdk,
+  type GetFlags,
+} from "./helpers.js";
 
 export function registerExperimentalCommand(
   program: Command,
@@ -33,4 +40,20 @@ export function registerExperimentalCommand(
         ),
       );
     });
+
+  addJsonFileOptions(
+    experimental
+      .command("create-custom-agent")
+      .description("Create a custom agent"),
+  ).action(async (opts: { json?: string; file?: string }) => {
+    const body = (await readJSONPayload(
+      opts.json,
+      opts.file,
+    )) as CreateCustomAgentData["body"];
+    await runSdk(getFlags, (api) =>
+      experimentalRequest("create-custom-agent", () =>
+        createCustomAgent({ client: api.client, body }),
+      ),
+    );
+  });
 }
