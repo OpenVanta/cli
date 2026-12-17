@@ -3,6 +3,7 @@ import type { GlobalFlags } from "./api-client.js";
 import { registerApiCommands } from "./commands/index.js";
 import { registerLoginCommand } from "./commands/login.js";
 import { registerLogoutCommand } from "./commands/logout.js";
+import { registerWhoamiCommand } from "./commands/whoami.js";
 import { registerVersionCommand } from "./commands/version.js";
 import { registerSkillsCommand } from "./commands/skills.js";
 import {
@@ -89,6 +90,7 @@ function buildProgram(): Command {
 
   registerLoginCommand(program, getFlags);
   registerLogoutCommand(program, getFlags);
+  registerWhoamiCommand(program, getFlags);
   registerVersionCommand(program);
   registerSkillsCommand(program);
   registerApiCommands(program, getFlags);
