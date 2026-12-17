@@ -54,6 +54,8 @@ In a terminal, `vanta login` defaults to signing in with your Vanta account in t
 
 To sign out, run `vanta logout`. It removes the saved credentials.
 
+To check which organization, user, role and scopes the saved login authenticates as, run `vanta whoami`.
+
 ### Sign in with your browser (beta)
 
 To sign in as yourself, press Enter or choose option 1 at the `vanta login` prompt. Use `--browser` to go directly to browser sign-in.
