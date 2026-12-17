@@ -8,14 +8,14 @@ import { registerWhoamiCommand } from "./whoami.js";
 const userActor = {
   actorType: "USER",
   organization: { id: "org-1", displayName: "Example Organization" },
-  role: { id: "role-1", name: "Admin" },
+  role: { name: "Admin" },
   user: {
     id: "user-1",
     email: "example-user@email.com",
     displayName: "Example User",
     isActive: true,
   },
-  application: { id: "app-1", clientId: "vci_example", name: "Vanta CLI" },
+  application: { clientId: "vci_example", name: "Vanta CLI" },
   scopes: ["vanta-api.all:read", "vanta-api.all:write"],
 };
 

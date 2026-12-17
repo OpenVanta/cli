@@ -5,14 +5,14 @@ import { withClient, type GetFlags } from "./helpers.js";
 type CurrentActor = {
   actorType: string;
   organization: { id: string; displayName: string };
-  role: { id: string; name: string } | null;
+  role: { name: string } | null;
   user: {
     id: string;
     email: string;
     displayName: string;
     isActive: boolean;
   } | null;
-  application: { id: string; clientId: string; name: string };
+  application: { clientId: string; name: string };
   scopes: string[];
 };
 
