@@ -15,6 +15,7 @@ import {
 } from "node:fs/promises";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { bunCompileArgs } from "./bun-compile.js";
 
 const version = (process.env.VANTA_VERSION ?? "dev").replace(/^v/, "");
 const outDir = join(process.cwd(), "dist", "binaries");
@@ -54,17 +55,7 @@ async function main(): Promise<void> {
     const artifactBase = `vanta-${target.os}-${target.arch}`;
     const outfile = join(outDir, `${artifactBase}${target.ext}`);
     console.log(`Compiling ${target.os}/${target.arch}...`);
-    run(bunBin, [
-      "build",
-      "--compile",
-      `--target=${target.bun}`,
-      "--loader=.md:text",
-      "--define",
-      `__VANTA_VERSION__=${JSON.stringify(version)}`,
-      "--outfile",
-      outfile,
-      "src/cli.ts",
-    ]);
+    run(bunBin, bunCompileArgs({ target: target.bun, version, outfile }));
 
     const archiveName =
       target.os === "windows"
