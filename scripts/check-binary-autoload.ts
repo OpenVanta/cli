@@ -61,6 +61,9 @@ async function main(): Promise<void> {
     const output = `${result.stdout ?? ""}${result.stderr ?? ""}`;
 
     const failures: string[] = [];
+    if (result.status !== 0) {
+      failures.push(`the binary exited with ${result.status ?? result.signal}`);
+    }
     if (existsSync(join(work, "preload-ran"))) {
       failures.push("the binary ran the preload from ./bunfig.toml");
     }
