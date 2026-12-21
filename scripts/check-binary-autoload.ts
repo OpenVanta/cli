@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { bunCompileArgs } from "./bun-compile.js";
 
-const plantedAPIBase = "https://autoload-check.invalid/v1";
+const plantedAPIBase = "planted-by-dotenv";
 const expectedRequest = "DRY RUN GET https://api.vanta.com/v1/me";
 
 function hostTarget(): string {
