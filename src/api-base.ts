@@ -1,8 +1,9 @@
-// Credentials are only ever sent to these exact Vanta-controlled origins, so a
-// flag, env var or config edit cannot point them at another host. This checks
-// the URL only: HTTPS_PROXY and similar from the process environment still
-// apply, and standalone binaries never read them from .env in the working
-// directory (see scripts/bun-compile.ts).
+// Credentials are only ever addressed to these exact Vanta-controlled origins:
+// a flag, env var or config edit cannot name another host. This covers the URL,
+// not the transport. Proxy and TLS settings in the real process environment
+// (HTTPS_PROXY, NODE_TLS_REJECT_UNAUTHORIZED, NODE_EXTRA_CA_CERTS, BUN_OPTIONS)
+// are trusted as the user's own, and standalone binaries never read them from
+// files in the working directory (see scripts/bun-compile.ts).
 const allowedAPIHosts = new Set([
   "api.vanta.com",
   "api.eu.vanta.com",

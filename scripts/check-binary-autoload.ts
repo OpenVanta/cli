@@ -48,14 +48,16 @@ async function main(): Promise<void> {
 
     const env = Object.fromEntries(
       Object.entries(process.env).filter(
-        ([name]) => !name.startsWith("VANTA_"),
+        ([name]) => !name.startsWith("VANTA_") && !name.startsWith("BUN_"),
       ),
     );
     const result = spawnSync(outfile, ["--dry-run", "whoami"], {
       cwd: work,
       encoding: "utf8",
       env: { ...env, HOME: home, USERPROFILE: home, VANTA_NO_UPDATE: "1" },
+      timeout: 30_000,
     });
+    if (result.error) throw result.error;
     const output = `${result.stdout ?? ""}${result.stderr ?? ""}`;
 
     const failures: string[] = [];
