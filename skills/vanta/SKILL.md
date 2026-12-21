@@ -21,6 +21,7 @@ The `vanta` binary must be on `$PATH`. See the project README for install option
 vanta login             # browser (1, default) or client credentials (2) in a terminal. Piped input gets client prompts
 vanta login --browser   # beta: sign in as yourself in the browser, no question asked (needs a person to approve)
 vanta logout            # remove saved credentials and revoke a browser sign-in
+vanta whoami            # show the organization, user, role and scopes the saved login authenticates as
 ```
 
 ## Credentials and Destinations
