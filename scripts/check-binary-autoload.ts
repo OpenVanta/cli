@@ -13,13 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { bunCompileArgs } from "./bun-compile.js";
 
-const plantedAPIBase = "planted-by-dotenv";
 const expectedRequest = "DRY RUN GET https://api.vanta.com/v1/me";
-
-function hostTarget(): string {
-  const os = process.platform === "win32" ? "windows" : process.platform;
-  return `bun-${os}-${process.arch}`;
-}
 
 async function main(): Promise<void> {
   const root = await mkdtemp(join(tmpdir(), "vanta-autoload-check-"));
@@ -30,7 +24,7 @@ async function main(): Promise<void> {
     );
     const build = spawnSync(
       process.env.BUN_BIN ?? "bun",
-      bunCompileArgs({ target: hostTarget(), version: "dev", outfile }),
+      bunCompileArgs({ version: "dev", outfile }),
       { stdio: "inherit" },
     );
     if (build.status !== 0) throw new Error("bun build --compile failed");
@@ -39,7 +33,7 @@ async function main(): Promise<void> {
     const work = join(root, "work");
     await mkdir(home);
     await mkdir(work);
-    await writeFile(join(work, ".env"), `VANTA_API_BASE=${plantedAPIBase}\n`);
+    await writeFile(join(work, ".env"), "VANTA_API_BASE=planted-by-dotenv\n");
     await writeFile(join(work, "bunfig.toml"), 'preload = ["./preload.js"]\n');
     await writeFile(
       join(work, "preload.js"),
@@ -60,22 +54,13 @@ async function main(): Promise<void> {
     if (result.error) throw result.error;
     const output = `${result.stdout ?? ""}${result.stderr ?? ""}`;
 
-    const failures: string[] = [];
-    if (result.status !== 0) {
-      failures.push(`the binary exited with ${result.status ?? result.signal}`);
-    }
     if (existsSync(join(work, "preload-ran"))) {
-      failures.push("the binary ran the preload from ./bunfig.toml");
+      throw new Error("the binary ran the preload from ./bunfig.toml");
     }
-    if (output.includes(plantedAPIBase)) {
-      failures.push("the binary read VANTA_API_BASE from ./.env");
-    }
-    if (!output.includes(expectedRequest)) {
-      failures.push(`expected "${expectedRequest}" in the output`);
-    }
-    if (failures.length > 0) {
+    // A .env read sets an invalid VANTA_API_BASE, so the request never prints.
+    if (result.status !== 0 || !output.includes(expectedRequest)) {
       throw new Error(
-        `${failures.join("\n")}\n--- binary output ---\n${output.trim()}`,
+        `expected exit 0 and "${expectedRequest}", got exit ${result.status ?? result.signal}:\n${output.trim()}`,
       );
     }
     console.log(

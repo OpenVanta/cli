@@ -1,13 +1,14 @@
 /** `bun build --compile` arguments for release binaries and their CI check. */
 export function bunCompileArgs(options: {
-  target: string;
+  /** Omit to build for this machine. */
+  target?: string;
   version: string;
   outfile: string;
 }): string[] {
   return [
     "build",
     "--compile",
-    `--target=${options.target}`,
+    ...(options.target ? [`--target=${options.target}`] : []),
     // Otherwise the binary reads .env and bunfig.toml (whose `preload` runs
     // code) from whatever directory the user runs it in.
     "--no-compile-autoload-dotenv",
