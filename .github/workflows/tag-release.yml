@@ -24,29 +24,40 @@ concurrency:
 
 jobs:
   tag:
-    # Only release commits that passed CI on a push to main (not PR runs).
+    # Only release commits that passed CI on a push to main of this repository
+    # (never pull request runs or runs from forks).
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push'
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
+    # No checkout: this job runs with write access, so it never fetches or runs
+    # repository code. It reads tags and PR labels and creates the tag through
+    # the GitHub API.
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-          fetch-depth: 0
-          fetch-tags: true
-
       - name: Compute next version
         id: next
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
           semver='^v[0-9]+\.[0-9]+\.[0-9]+$'
 
-          if git tag --points-at "$SHA" | grep -Eq "$semver"; then
+          # Every tag with the commit it points at. Annotated tags are peeled
+          # to their commit so they compare against SHA correctly.
+          tags=$(gh api graphql --paginate -F owner="${GITHUB_REPOSITORY%/*}" -F name="${GITHUB_REPOSITORY#*/}" -f query='
+            query($owner: String!, $name: String!, $endCursor: String) {
+              repository(owner: $owner, name: $name) {
+                refs(refPrefix: "refs/tags/", first: 100, after: $endCursor) {
+                  pageInfo { hasNextPage endCursor }
+                  nodes { name target { oid ... on Tag { target { oid } } } }
+                }
+              }
+            }' --jq '.data.repository.refs.nodes[] | "\(.name) \(.target.target.oid // .target.oid)"')
+
+          if awk -v sha="$SHA" '$2 == sha { print $1 }' <<< "$tags" | grep -Eq "$semver"; then
             echo "::notice::$SHA is already tagged; nothing to do."
             echo "tag=" >> "$GITHUB_OUTPUT"
             exit 0
@@ -61,7 +72,7 @@ jobs:
             exit 0
           fi
 
-          latest=$(git tag --list 'v*' | grep -E "$semver" | sort -V | tail -n1)
+          latest=$(awk '{ print $1 }' <<< "$tags" | grep -E "$semver" | sort -V | tail -n1 || true)
           latest=${latest:-v0.0.0}
           IFS=. read -r major minor patch <<< "${latest#v}"
 
@@ -76,22 +87,19 @@ jobs:
           echo "Latest tag: $latest -> next tag: $next"
           echo "tag=$next" >> "$GITHUB_OUTPUT"
 
-      - name: Push tag
+      - name: Create tag
         if: steps.next.outputs.tag != ''
         env:
           TAG: ${{ steps.next.outputs.tag }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          set -euo pipefail
-          git tag "$TAG" "$SHA"
-          git push origin "refs/tags/$TAG"
+          gh api "repos/${GITHUB_REPOSITORY}/git/refs" \
+            -f ref="refs/tags/${TAG}" -f sha="${SHA}"
 
-      # Tags pushed with GITHUB_TOKEN don't trigger `on: push: tags`, so start
+      # Tags created with GITHUB_TOKEN don't trigger `on: push: tags`, so start
       # the Release workflow explicitly. Run on the tag ref, it publishes the
       # GitHub release exactly as a manually pushed tag would.
       - name: Start Release workflow
         if: steps.next.outputs.tag != ''
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.next.outputs.tag }}
         run: gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
