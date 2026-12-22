@@ -172,3 +172,20 @@ VANTA_VERSION=0.2.0 pnpm build:binaries
 ```
 
 The typed API client is generated from [`api-spec.json`](api-spec.json) with [`@hey-api/openapi-ts`](https://heyapi.dev/).
+
+### Releasing
+
+Releases are cut from `main`, usually after a few PRs have merged. From an up-to-date checkout, run:
+
+```bash
+pnpm release minor --dry-run   # preview the next version and the changes it ships
+pnpm release minor             # or patch / major
+```
+
+The command tags the latest commit on `main` with the next version (for example `v1.4.0` → `v1.5.0`), shows the changes since the last release, and asks before pushing the tag. Pushing the tag starts the [Release workflow](.github/workflows/release.yml), which builds, signs, and publishes the binaries to GitHub Releases. It stops if that commit is already released or if CI is failing or still running on it. Checking CI requires the [`gh` CLI](https://cli.github.com/); without it, the command warns and continues.
+
+Pick the bump by what changed since the last release:
+
+- `patch`: bug fixes only
+- `minor`: new commands, flags, or other backwards-compatible features
+- `major`: breaking changes, such as a removed or renamed command or flag

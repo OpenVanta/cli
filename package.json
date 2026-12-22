@@ -18,6 +18,7 @@
     "test": "node --import ./scripts/text-loader.mjs --import tsx --test 'src/**/*.test.ts'",
     "build:binaries": "tsx scripts/build-binaries.ts",
     "check:binary-autoload": "tsx scripts/check-binary-autoload.ts",
+    "release": "tsx scripts/release.ts",
     "format": "oxfmt",
     "format:check": "oxfmt --check"
   },
