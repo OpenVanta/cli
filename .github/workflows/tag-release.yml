@@ -1,0 +1,97 @@
+# Tags every commit on main that passes CI with the next semver version and
+# starts the Release workflow for that tag.
+#
+# The bump is patch by default. Label the merged pull request to change it:
+#   release:minor  -> bump the minor version
+#   release:major  -> bump the major version
+#   release:skip   -> do not tag or release this merge
+name: Tag release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write # push the tag
+  actions: write # dispatch the Release workflow
+  pull-requests: read # read the merged PR's labels
+
+concurrency:
+  group: tag-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    # Only release commits that passed CI on a push to main (not PR runs).
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Compute next version
+        id: next
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          semver='^v[0-9]+\.[0-9]+\.[0-9]+$'
+
+          if git tag --points-at "$SHA" | grep -Eq "$semver"; then
+            echo "::notice::$SHA is already tagged; nothing to do."
+            echo "tag=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          labels=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}/pulls" \
+            --jq '[.[] | select(.merged_at != null)][0].labels[]?.name' || true)
+
+          if grep -qx 'release:skip' <<< "$labels"; then
+            echo "::notice::Merged PR is labeled release:skip; not tagging."
+            echo "tag=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          latest=$(git tag --list 'v*' | grep -E "$semver" | sort -V | tail -n1)
+          latest=${latest:-v0.0.0}
+          IFS=. read -r major minor patch <<< "${latest#v}"
+
+          if grep -qx 'release:major' <<< "$labels"; then
+            next="v$((major + 1)).0.0"
+          elif grep -qx 'release:minor' <<< "$labels"; then
+            next="v${major}.$((minor + 1)).0"
+          else
+            next="v${major}.${minor}.$((patch + 1))"
+          fi
+
+          echo "Latest tag: $latest -> next tag: $next"
+          echo "tag=$next" >> "$GITHUB_OUTPUT"
+
+      - name: Push tag
+        if: steps.next.outputs.tag != ''
+        env:
+          TAG: ${{ steps.next.outputs.tag }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          git tag "$TAG" "$SHA"
+          git push origin "refs/tags/$TAG"
+
+      # Tags pushed with GITHUB_TOKEN don't trigger `on: push: tags`, so start
+      # the Release workflow explicitly. Run on the tag ref, it publishes the
+      # GitHub release exactly as a manually pushed tag would.
+      - name: Start Release workflow
+        if: steps.next.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.next.outputs.tag }}
+        run: gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
