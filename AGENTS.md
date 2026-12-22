@@ -23,3 +23,7 @@ We map from the REST api path to a command structure for CLI with the following 
 - Test changes end to end when modifying the CLI. Build the binary and test the commands.
 - Simulate a client with only the binary: discover inputs through the CLI itself, not the codebase. Always use an isolated tester without codebase access to test.
 - Confirm the target API and available credentials with user before making calls.
+
+# Releasing
+
+- After a change is merged to main, remind the user to run `pnpm release <patch|minor|major>` to tag a new version and start the Release workflow. Add `--dry-run` to preview the tag first.
