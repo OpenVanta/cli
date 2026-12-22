@@ -172,3 +172,7 @@ VANTA_VERSION=0.2.0 pnpm build:binaries
 ```
 
 The typed API client is generated from [`api-spec.json`](api-spec.json) with [`@hey-api/openapi-ts`](https://heyapi.dev/).
+
+### Releases
+
+Every merge to `main` that passes CI is tagged and released automatically. The patch version is bumped by default; label the pull request `release:minor` or `release:major` to bump those instead, or `release:skip` to merge without releasing.
