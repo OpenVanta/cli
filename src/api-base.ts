@@ -1,5 +1,7 @@
-// Credentials are only ever sent to these exact Vanta-controlled origins, so a
-// flag, env var or config edit cannot point them at another host.
+// Credentials are only ever addressed to these exact Vanta-controlled origins:
+// a flag, env var or config edit cannot name another host. Proxy and TLS
+// settings from the real environment still apply; standalone binaries never
+// read them from working-directory files (see scripts/bun-compile.ts).
 const allowedAPIHosts = new Set([
   "api.vanta.com",
   "api.eu.vanta.com",

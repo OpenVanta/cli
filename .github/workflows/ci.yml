@@ -37,3 +37,6 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      - name: Check standalone binary ignores working-directory config
+        run: pnpm check:binary-autoload
