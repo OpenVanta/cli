@@ -182,7 +182,7 @@ pnpm release minor --dry-run   # preview the next version and the changes it shi
 pnpm release minor             # or patch / major
 ```
 
-The command tags the latest commit on `main` with the next version (for example `v1.4.0` → `v1.5.0`), shows the changes since the last release, and asks before pushing the tag. Pushing the tag starts the [Release workflow](.github/workflows/release.yml), which builds, signs, and publishes the binaries to GitHub Releases. It stops if that commit is already released or if CI is failing or still running on it. Checking CI requires the [`gh` CLI](https://cli.github.com/); without it, the command warns and continues.
+The command tags the latest commit on `main` with the next version (for example `v1.4.0` → `v1.5.0`), shows the changes since the last release, and asks before pushing the tag. Pushing the tag starts the [Release workflow](.github/workflows/release.yml), which builds, signs, and publishes the binaries to GitHub Releases. The command requires an authenticated [GitHub CLI](https://cli.github.com/). It verifies that the fetched commit matches the tip of OpenVanta/cli’s `main` branch, is unreleased, and has a successful CI run triggered by a push to `main`. These checks also apply to `--dry-run` and `--yes`.
 
 Pick the bump by what changed since the last release:
 
