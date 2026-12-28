@@ -63,11 +63,13 @@ function ciState(
       "run",
       "list",
       "--repo",
-      REPO,
+      `github.com/${REPO}`,
       "--workflow",
       "ci.yml",
       "--commit",
       sha,
+      "--branch",
+      "main",
       "--event",
       "push",
       "--json",
@@ -81,7 +83,12 @@ function ciState(
     conclusion: string;
   }[];
   if (runs.length === 0) return "no-runs";
-  if (runs.some((run) => run.conclusion === "success")) return "success";
+  if (
+    runs.some(
+      (run) => run.status === "completed" && run.conclusion === "success",
+    )
+  )
+    return "success";
   if (runs.some((run) => run.status !== "completed")) return "pending";
   return "failure";
 }
@@ -99,8 +106,29 @@ async function main(): Promise<void> {
   }
 
   const remote = findRemote();
-  git("fetch", "--quiet", "--tags", remote, "main");
-  const sha = git("rev-parse", `${remote}/main`);
+  const mainRef = `refs/remotes/${remote}/main`;
+  git("fetch", "--quiet", "--tags", remote, `+refs/heads/main:${mainRef}`);
+  const sha = git("rev-parse", "--verify", `${mainRef}^{commit}`);
+
+  // Verify the fetched tip independently of the local remote configuration.
+  const tip = spawnSync(
+    "gh",
+    [
+      "api",
+      "--hostname",
+      "github.com",
+      `repos/${REPO}/git/ref/heads/main`,
+      "--jq",
+      ".object.sha",
+    ],
+    { encoding: "utf8" },
+  );
+  if (tip.error || tip.status !== 0 || !tip.stdout.trim())
+    fail("Could not verify main. Check gh installation and authentication.");
+  if (sha !== tip.stdout.trim())
+    fail(
+      `Fetched ${remote}/main differs from ${REPO} main. Check the remote and retry.`,
+    );
 
   const tags = git("tag", "--list", "v*").split("\n").filter(Boolean);
   const onHead = git("tag", "--points-at", sha)
@@ -145,16 +173,10 @@ async function main(): Promise<void> {
     fail(`CI failed on ${sha.slice(0, 7)}; fix main before releasing`);
   if (ci === "pending")
     fail(`CI is still running on ${sha.slice(0, 7)}; try again when it passes`);
-  if (ci === "no-gh") {
-    console.warn(
-      `\nwarning: couldn't check CI (is gh installed and signed in?)`,
-    );
-  }
-  if (ci === "no-runs") {
-    console.warn(
-      `\nwarning: no CI run found for ${sha.slice(0, 7)} on ${REPO}`,
-    );
-  }
+  if (ci === "no-gh")
+    fail("Could not check CI. Check gh installation and authentication.");
+  if (ci !== "success")
+    fail(`No push CI run found on main for ${sha.slice(0, 7)} on ${REPO}`);
 
   if (dryRun) {
     console.log("\nDry run: no tag created.");
