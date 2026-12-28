@@ -133,6 +133,17 @@ describe("experimental endpoint errors", () => {
     }
   });
 
+  it("reports missing records without claiming the endpoint is unavailable", async () => {
+    const error = {
+      message: "DataSubjectRequest with id missing-id not found",
+    };
+    endpoint(() => jsonResponse(404, error));
+    await assert.rejects(run(), (err) => {
+      assert.deepEqual(err, error);
+      return true;
+    });
+  });
+
   it("preserves transport and local failures", async () => {
     const offline = new TypeError("Connection failed");
     endpoint(() => {

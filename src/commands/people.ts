@@ -3,6 +3,7 @@ import {
   listPeople,
   getPerson,
   updatePerson,
+  importReportingManagers,
   markAsNotPeople,
   markAsPeople,
   offboardPeople,
@@ -17,13 +18,17 @@ import type {
   OffboardPeopleData,
   SetLeaveForPersonData,
 } from "../generated/types.gen.js";
+import { printResponse } from "../output.js";
 import {
   addJsonFileOptions,
   addPaginationOptions,
   collectString,
   paginationQuery,
+  readBinaryFile,
   readJSONPayload,
   runSdk,
+  withClient,
+  writeDownloadedMedia,
   type GetFlags,
 } from "./helpers.js";
 
@@ -153,6 +158,37 @@ export function registerPeopleCommand(
       updatePerson({ client: api.client, path: { personId: opts.id }, body }),
     );
   });
+
+  people
+    .command("import-reporting-managers")
+    .description("Import reporting managers")
+    .requiredOption(
+      "--file <path>",
+      "CSV with employeeEmail,managerEmail columns; use null as managerEmail to clear an assignment (max 5 MiB, 10,000 rows)",
+    )
+    .option(
+      "--output <path>",
+      "Request a CSV report and write it to this path (default: print JSON summary)",
+    )
+    .action(async (opts: { file: string; output?: string }) => {
+      const file = await readBinaryFile(opts.file);
+      await withClient(getFlags, async (api, flags) => {
+        const result = await importReportingManagers({
+          client: api.client,
+          parseAs: opts.output ? "blob" : "auto",
+          headers: opts.output ? { Accept: "text/csv" } : undefined,
+          body: { file },
+        });
+        if (result.error) throw result.error;
+        if (opts.output) {
+          const dest = opts.output.trim();
+          await writeDownloadedMedia(result.data, dest);
+          if (dest) printResponse({ savedTo: dest }, flags);
+        } else {
+          printResponse(result.data, flags);
+        }
+      });
+    });
 
   addJsonFileOptions(
     people

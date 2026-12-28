@@ -2412,6 +2412,134 @@
         "type": "object",
         "additionalProperties": false
       },
+      "VendorSecurityIncidentConfirmationStatus": {
+        "type": "string",
+        "enum": [
+          "POTENTIAL",
+          "SUSPECTED",
+          "CONFIRMED"
+        ]
+      },
+      "VendorSecurityIncidentSeverity": {
+        "type": "string",
+        "enum": [
+          "UNSPECIFIED",
+          "CRITICAL",
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ],
+        "description": "UNSPECIFIED means the severity is not determined yet. The Monitoring feed shows it as Info, and the incident details show Unspecified."
+      },
+      "VendorSecurityIncident": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the security incident. The same incident has the same ID under each vendor in your organization that Vanta matches to the same company."
+          },
+          "vendorId": {
+            "type": "string",
+            "description": "Unique identifier of the vendor in your organization."
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "description": "Summary of the incident's impact."
+          },
+          "confirmationStatus": {
+            "$ref": "#/components/schemas/VendorSecurityIncidentConfirmationStatus"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/VendorSecurityIncidentSeverity"
+          },
+          "detectedDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date and time Vanta first recorded the incident, in ISO 8601 format."
+          },
+          "occurredDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Earliest date in the incident's timeline, or null when the timeline has no dates."
+          },
+          "updatedDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date and time the incident last changed, in ISO 8601 format."
+          }
+        },
+        "required": [
+          "id",
+          "vendorId",
+          "title",
+          "summary",
+          "confirmationStatus",
+          "severity",
+          "detectedDate",
+          "occurredDate",
+          "updatedDate"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "PaginatedResponse_VendorSecurityIncident_": {
+        "properties": {
+          "results": {
+            "properties": {
+              "data": {
+                "items": {
+                  "$ref": "#/components/schemas/VendorSecurityIncident"
+                },
+                "type": "array"
+              },
+              "pageInfo": {
+                "$ref": "#/components/schemas/PageInfo"
+              }
+            },
+            "required": [
+              "data",
+              "pageInfo"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "ListVendorSecurityIncidentsQuery": {
+        "properties": {
+          "pageSize": {
+            "$ref": "#/components/schemas/PageSize"
+          },
+          "pageCursor": {
+            "$ref": "#/components/schemas/PageCursor"
+          },
+          "confirmationStatusMatchesAny": {
+            "items": {
+              "$ref": "#/components/schemas/VendorSecurityIncidentConfirmationStatus"
+            },
+            "type": "array",
+            "description": "Match any specified confirmation status. Omitted: all statuses.",
+            "minItems": 1
+          },
+          "severityMatchesAny": {
+            "items": {
+              "$ref": "#/components/schemas/VendorSecurityIncidentSeverity"
+            },
+            "type": "array",
+            "description": "Match any specified severity. Omitted: all severities. UNSPECIFIED means the severity is not determined yet. The Monitoring feed shows it as Info, and the incident details show Unspecified.",
+            "minItems": 1
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
       "VendorExternalFindingCveMetadata": {
         "properties": {
           "cvssScore": {
@@ -8226,6 +8354,32 @@
         "type": "object",
         "additionalProperties": false
       },
+      "TestRerunResponse": {
+        "properties": {
+          "testId": {
+            "type": "string"
+          },
+          "testName": {
+            "type": "string"
+          },
+          "refreshStartedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "enqueuedResourceFetchCount": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "required": [
+          "testId",
+          "testName",
+          "refreshStartedDate",
+          "enqueuedResourceFetchCount"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
       "PaginatedResponse_Test_": {
         "properties": {
           "results": {
@@ -11378,6 +11532,228 @@
         "type": "object",
         "additionalProperties": false
       },
+      "ReportingManagerImportRejectionCounts": {
+        "properties": {
+          "EMPLOYEE_EMAIL_REQUIRED": {
+            "type": "number",
+            "format": "double"
+          },
+          "MANAGER_EMAIL_REQUIRED": {
+            "type": "number",
+            "format": "double"
+          },
+          "MALFORMED_ROW": {
+            "type": "number",
+            "format": "double"
+          },
+          "EMPLOYEE_NOT_FOUND": {
+            "type": "number",
+            "format": "double"
+          },
+          "MANAGER_NOT_FOUND": {
+            "type": "number",
+            "format": "double"
+          },
+          "EMPLOYEE_AMBIGUOUS": {
+            "type": "number",
+            "format": "double"
+          },
+          "MANAGER_AMBIGUOUS": {
+            "type": "number",
+            "format": "double"
+          },
+          "CONFLICTING_MANAGERS_FOR_EMPLOYEE": {
+            "type": "number",
+            "format": "double"
+          },
+          "DUPLICATE_ASSIGNMENT": {
+            "type": "number",
+            "format": "double"
+          },
+          "SELF_MANAGER": {
+            "type": "number",
+            "format": "double"
+          },
+          "UPDATE_FAILED": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "required": [
+          "EMPLOYEE_EMAIL_REQUIRED",
+          "MANAGER_EMAIL_REQUIRED",
+          "MALFORMED_ROW",
+          "EMPLOYEE_NOT_FOUND",
+          "MANAGER_NOT_FOUND",
+          "EMPLOYEE_AMBIGUOUS",
+          "MANAGER_AMBIGUOUS",
+          "CONFLICTING_MANAGERS_FOR_EMPLOYEE",
+          "DUPLICATE_ASSIGNMENT",
+          "SELF_MANAGER",
+          "UPDATE_FAILED"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "UnconfirmedReportingManagerImportRow": {
+        "title": "UnconfirmedReportingManagerImportRow",
+        "properties": {
+          "employeeEmail": {
+            "type": "string"
+          },
+          "managerEmail": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UNKNOWN",
+              "NOT_PROCESSED"
+            ],
+            "description": "`UNKNOWN` means the write may have happened. `NOT_PROCESSED` means it was never attempted."
+          }
+        },
+        "required": [
+          "employeeEmail",
+          "managerEmail",
+          "status"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "RejectedReportingManagerImportRow": {
+        "title": "RejectedReportingManagerImportRow",
+        "properties": {
+          "employeeEmail": {
+            "type": "string"
+          },
+          "managerEmail": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REJECTED"
+            ],
+            "nullable": false
+          },
+          "reasonCode": {
+            "type": "string",
+            "description": "The reason the assignment was rejected."
+          }
+        },
+        "required": [
+          "employeeEmail",
+          "managerEmail",
+          "status",
+          "reasonCode"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "ReportingManagerImportProblemRow": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/UnconfirmedReportingManagerImportRow"
+          },
+          {
+            "$ref": "#/components/schemas/RejectedReportingManagerImportRow"
+          }
+        ]
+      },
+      "ReportingManagerImportResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "COMPLETED",
+              "PARTIAL",
+              "FAILED"
+            ]
+          },
+          "totalRows": {
+            "type": "number",
+            "format": "double"
+          },
+          "counts": {
+            "properties": {
+              "notProcessed": {
+                "type": "number",
+                "format": "double",
+                "description": "Number of rows whose writes were never attempted."
+              },
+              "unknown": {
+                "type": "number",
+                "format": "double",
+                "description": "Number of rows whose writes may or may not have happened."
+              },
+              "rejected": {
+                "type": "number",
+                "format": "double"
+              },
+              "unchanged": {
+                "type": "number",
+                "format": "double"
+              },
+              "cleared": {
+                "type": "number",
+                "format": "double",
+                "description": "Number of rows that removed a reporting manager."
+              },
+              "updated": {
+                "type": "number",
+                "format": "double",
+                "description": "Number of rows that set a reporting manager."
+              }
+            },
+            "required": [
+              "notProcessed",
+              "unknown",
+              "rejected",
+              "unchanged",
+              "cleared",
+              "updated"
+            ],
+            "type": "object"
+          },
+          "rejectedByReason": {
+            "$ref": "#/components/schemas/ReportingManagerImportRejectionCounts"
+          },
+          "problemRows": {
+            "items": {
+              "$ref": "#/components/schemas/ReportingManagerImportProblemRow"
+            },
+            "type": "array",
+            "description": "The first 100 rows that were rejected or whose writes could not be confirmed, in input order."
+          },
+          "hasTruncatedProblemRows": {
+            "type": "boolean",
+            "description": "Whether there are additional problem rows beyond those returned here."
+          }
+        },
+        "required": [
+          "status",
+          "totalRows",
+          "counts",
+          "rejectedByReason",
+          "problemRows",
+          "hasTruncatedProblemRows"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "OutboundError": {
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
       "EmploymentStatus": {
         "description": "The employment status of a person:\n- UPCOMING: The person is not yet employed and will start employment in the future.\n- CURRENT: The person is currently employed.\n- ON_LEAVE: The person is on leave.\n- INACTIVE: The person's employment is inactive.\n- FORMER: The person was previously employed.",
         "enum": [
@@ -12634,6 +13010,101 @@
           "LAST_CHECK_OVER_14_DAYS"
         ],
         "type": "string"
+      },
+      "CurrentActorOrganization": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "displayName"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "CurrentActorRole": {
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "CurrentActorApplication": {
+        "properties": {
+          "clientId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "name"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "CurrentActor": {
+        "properties": {
+          "actorType": {
+            "type": "string",
+            "description": "`USER` for a user token or `APPLICATION` for an application token. More values may be added."
+          },
+          "organization": {
+            "$ref": "#/components/schemas/CurrentActorOrganization",
+            "description": "The organization the token is connected to."
+          },
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrentActorRole"
+              }
+            ],
+            "nullable": true,
+            "description": "The user's organization role. Null for application tokens."
+          },
+          "user": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/User"
+              }
+            ],
+            "nullable": true,
+            "description": "The user the token acts as. Null for application tokens."
+          },
+          "application": {
+            "$ref": "#/components/schemas/CurrentActorApplication",
+            "description": "The application the token was issued to."
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "The scopes granted to the token."
+          }
+        },
+        "required": [
+          "actorType",
+          "organization",
+          "role",
+          "user",
+          "application",
+          "scopes"
+        ],
+        "type": "object",
+        "additionalProperties": false
       },
       "KnowledgeBaseResourceActorAssignment": {
         "properties": {
@@ -14186,18 +14657,6 @@
           }
         ]
       },
-      "OutboundError": {
-        "properties": {
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "message"
-        ],
-        "type": "object",
-        "additionalProperties": false
-      },
       "PaginatedResponse_Issue_": {
         "properties": {
           "results": {
@@ -15687,6 +16146,57 @@
         "type": "object",
         "additionalProperties": false
       },
+      "ImpactAssessmentSubmission": {
+        "properties": {
+          "impactAssessmentId": {
+            "type": "string",
+            "description": "ID of the submitted version."
+          },
+          "impactAssessmentName": {
+            "type": "string",
+            "description": "Name of the submitted assessment."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_APPROVAL",
+              "APPROVED"
+            ],
+            "description": "Current status, either PENDING_APPROVAL or APPROVED."
+          }
+        },
+        "required": [
+          "impactAssessmentId",
+          "impactAssessmentName",
+          "status"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "SubmitImpactAssessmentForApprovalInput": {
+        "properties": {
+          "approvalChain": {
+            "items": {
+              "properties": {
+                "approvers": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "approvers"
+              ],
+              "type": "object"
+            },
+            "type": "array",
+            "description": "Ordered steps containing eligible approver user IDs."
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
       "Group": {
         "properties": {
           "id": {
@@ -17152,6 +17662,144 @@
         "type": "object",
         "additionalProperties": false
       },
+      "AssignedDocumentApprovers": {
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "description": "Unique identifier of the document."
+          },
+          "groupId": {
+            "type": "string",
+            "description": "Unique identifier of the document group that now uses the requested\napproval chain."
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "description": "The document's title."
+          }
+        },
+        "required": [
+          "documentId",
+          "groupId",
+          "title"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "FailedDocumentApproversAssignment": {
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "description": "Unique identifier of the document from the request."
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "description": "The document's title, or null when no document with this ID exists in\nyour organization."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Machine-readable code explaining why approvers weren't assigned.\nAdditional codes may be added in the future. Current values:\n- `DOCUMENT_NOT_FOUND`: No document with this ID exists in your organization.\n- `GROUP_NOT_FOUND`: The group doesn't exist or belongs to another document.\n- `GROUP_REQUIRED`: The document is split into groups, so the request must include `groupId`."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable explanation of the failure."
+          }
+        },
+        "required": [
+          "documentId",
+          "title",
+          "reason",
+          "message"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "AssignDocumentApproversResponse": {
+        "properties": {
+          "assigned": {
+            "items": {
+              "$ref": "#/components/schemas/AssignedDocumentApprovers"
+            },
+            "type": "array",
+            "description": "The document groups whose approval chain was replaced, in request order."
+          },
+          "failed": {
+            "items": {
+              "$ref": "#/components/schemas/FailedDocumentApproversAssignment"
+            },
+            "type": "array",
+            "description": "The assignments that weren't applied, in request order. They don't affect\nthe other assignments."
+          }
+        },
+        "required": [
+          "assigned",
+          "failed"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "DocumentApprovalStepInput": {
+        "properties": {
+          "approverIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Unique identifiers of the users who approve this step. Every approver in\nthe step must approve before the document moves to the next step.",
+            "minItems": 1
+          }
+        },
+        "required": [
+          "approverIds"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "DocumentApproversAssignmentInput": {
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "description": "Unique identifier of the document."
+          },
+          "groupId": {
+            "type": "string",
+            "description": "Unique identifier of the document group to assign approvers to. Omit it\nwhen the document isn't split into groups."
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentApprovalStepInput"
+            },
+            "type": "array",
+            "description": "The approval chain for the document, in the order its steps run. An\napprover can appear only once in the chain, and employees can't be\napprovers.",
+            "minItems": 1
+          }
+        },
+        "required": [
+          "documentId",
+          "steps"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "AssignDocumentApproversInput": {
+        "properties": {
+          "assignments": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentApproversAssignmentInput"
+            },
+            "type": "array",
+            "description": "The documents to assign approvers to, each with its own approval chain.\nEach document group can appear only once per request.",
+            "minItems": 1,
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "assignments"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
       "UploadedFileT": {
         "properties": {
           "id": {
@@ -17695,6 +18343,163 @@
         },
         "required": [
           "results"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "DataSubjectRequestStatus": {
+        "type": "string",
+        "enum": [
+          "NEW",
+          "IN_PROGRESS",
+          "AWAITING_REQUESTER",
+          "COMPLETED",
+          "REJECTED"
+        ]
+      },
+      "DataSubjectRequestCollectedDataFile": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID of the file attached to the request."
+          },
+          "fileName": {
+            "type": "string",
+            "description": "Name of the file."
+          },
+          "uploadDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the file was uploaded, or null if unknown."
+          },
+          "uploadedByName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Name of the person who uploaded the file, or null if unknown."
+          },
+          "sentDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the file was sent to the data subject, or null if it hasn't been sent."
+          },
+          "isRemovedByRetentionPolicy": {
+            "type": "boolean",
+            "description": "Whether the file's contents were deleted by the organization's data retention policy."
+          }
+        },
+        "required": [
+          "id",
+          "fileName",
+          "uploadDate",
+          "uploadedByName",
+          "sentDate",
+          "isRemovedByRetentionPolicy"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "DataSubjectRequest": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the data subject request."
+          },
+          "displayId": {
+            "type": "string",
+            "description": "The 8-digit request number shown in Vanta."
+          },
+          "requesterName": {
+            "type": "string",
+            "description": "Name of the person who submitted the request."
+          },
+          "requesterEmail": {
+            "type": "string",
+            "description": "Email address of the person who submitted the request."
+          },
+          "dataSubjectName": {
+            "type": "string",
+            "description": "Name of the person whose personal data the request is about."
+          },
+          "dataSubjectEmail": {
+            "type": "string",
+            "description": "Email address of the person whose personal data the request is about."
+          },
+          "relationship": {
+            "type": "string",
+            "description": "The data subject's relationship to your organization, from the relationships configured in your privacy settings (for example, Customer)."
+          },
+          "requestType": {
+            "type": "string",
+            "description": "The privacy right being exercised. Current values are RIGHT_TO_ACCESS, RIGHT_TO_RECTIFICATION, RIGHT_TO_OBJECTION, RIGHT_TO_KNOW, RIGHT_TO_RESTRICTION, and RIGHT_TO_DELETION; more may be added."
+          },
+          "source": {
+            "type": "string",
+            "description": "How the request was received. Current values are PHONE, EMAIL, CHAT, and ONLINE_FORM; more may be added."
+          },
+          "status": {
+            "$ref": "#/components/schemas/DataSubjectRequestStatus",
+            "description": "Where the request is in its lifecycle."
+          },
+          "assigneeId": {
+            "type": "string",
+            "nullable": true,
+            "description": "ID of the user assigned to the request, or null if it is unassigned."
+          },
+          "receivedDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the request was received."
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When a response to the request is due."
+          },
+          "closedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the request moved to `COMPLETED` or `REJECTED`, or null while open.\nUse `status` to tell whether it was completed or rejected."
+          },
+          "slaDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of days allowed to respond to the request.",
+            "minimum": 0
+          },
+          "additionalInfo": {
+            "type": "string",
+            "nullable": true,
+            "description": "Additional details provided with the request, or null if none were given."
+          },
+          "collectedData": {
+            "items": {
+              "$ref": "#/components/schemas/DataSubjectRequestCollectedDataFile"
+            },
+            "type": "array",
+            "description": "Files collected to send to the data subject. Empty when there are none."
+          }
+        },
+        "required": [
+          "id",
+          "displayId",
+          "requesterName",
+          "requesterEmail",
+          "dataSubjectName",
+          "dataSubjectEmail",
+          "relationship",
+          "requestType",
+          "source",
+          "status",
+          "assigneeId",
+          "receivedDate",
+          "dueDate",
+          "closedDate",
+          "slaDays",
+          "additionalInfo",
+          "collectedData"
         ],
         "type": "object",
         "additionalProperties": false
@@ -20264,7 +21069,7 @@
       },
       "EvidenceSuggestionJobScopeControls": {
         "title": "EvidenceSuggestionJobScopeControls",
-        "description": "Exactly the controls named.",
+        "description": "The control IDs stored with the job. New jobs exclude Vanta control library controls; older jobs can retain their original set.",
         "properties": {
           "type": {
             "type": "string",
@@ -20483,7 +21288,7 @@
       },
       "CreateEvidenceSuggestionJobInputControls": {
         "title": "CreateEvidenceSuggestionJobInputControls",
-        "description": "Exactly the controls named.",
+        "description": "The controls named, minus any from the Vanta control library. A request naming only Vanta library controls is rejected; IDs that match no control are kept and reported as not found.",
         "properties": {
           "type": {
             "type": "string",
@@ -22464,6 +23269,10 @@
       },
       "AiAgentUsersQuery": {
         "properties": {
+          "q": {
+            "type": "string",
+            "description": "Case-insensitive match against the observed user's email, and also the person's display name and job title when the caller can view people. At most 200 characters; blank lists every user."
+          },
           "pageSize": {
             "$ref": "#/components/schemas/PageSize"
           },
@@ -27483,6 +28292,133 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreateCustomAgentInput"
+              }
+            }
+          }
+        },
+        "x-vanta-experimental": true
+      }
+    },
+    "/experimental/data-subject-requests/{dataSubjectRequestId}": {
+      "get": {
+        "operationId": "GetDataSubjectRequest",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataSubjectRequest"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "id": "6650c1f2a3b4c5d6e7f80912",
+                      "displayId": "48213907",
+                      "requesterName": "Ada Lovelace",
+                      "requesterEmail": "ada@example.com",
+                      "dataSubjectName": "Ada Lovelace",
+                      "dataSubjectEmail": "ada@example.com",
+                      "relationship": "Customer",
+                      "requestType": "RIGHT_TO_ACCESS",
+                      "source": "ONLINE_FORM",
+                      "status": "IN_PROGRESS",
+                      "assigneeId": "65cc92bcd4b71802be703233",
+                      "receivedDate": "2026-03-02T09:30:00.000Z",
+                      "dueDate": "2026-04-01T09:30:00.000Z",
+                      "closedDate": null,
+                      "slaDays": 30,
+                      "additionalInfo": "Please include records from the mobile app.",
+                      "collectedData": [
+                        {
+                          "id": "customer-data-export",
+                          "fileName": "customer-data-export.csv",
+                          "uploadDate": "2026-03-10T14:00:00.000Z",
+                          "uploadedByName": "Grace Hopper",
+                          "sentDate": null,
+                          "isRemovedByRetentionPolicy": false
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Experimental endpoint. This endpoint may change or be removed without prior notice. It is not covered by the stable API compatibility contract.\n\nReturns a data subject request in your organization, including its requester, status, deadlines, and the files collected to send to the data subject.",
+        "summary": "Get a data subject request",
+        "tags": [
+          "Data Subject Requests"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dataSubjectRequestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-vanta-experimental": true
+      }
+    },
+    "/experimental/impact-assessments/{impactAssessmentId}/submit-for-approval": {
+      "post": {
+        "operationId": "SubmitImpactAssessmentForApproval",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpactAssessmentSubmission"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "impactAssessmentId": "65cc92bcd4b71802be703233",
+                      "impactAssessmentName": "Marketing analytics",
+                      "status": "PENDING_APPROVAL"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Experimental endpoint. This endpoint may change or be removed without prior notice. It is not covered by the stable API compatibility contract.\n\nSubmit the latest draft as the authenticated user. Omit approvalChain to use the saved chain. Requires a user token with write access.",
+        "summary": "Submit an impact assessment for approval",
+        "tags": [
+          "Impact Assessments"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "impactAssessmentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitImpactAssessmentForApprovalInput"
               }
             }
           }
@@ -32905,6 +33841,159 @@
             }
           }
         ]
+      }
+    },
+    "/people/import-reporting-managers": {
+      "post": {
+        "operationId": "ImportReportingManagers",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportingManagerImportResponse"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "status": "PARTIAL",
+                      "totalRows": 3,
+                      "counts": {
+                        "updated": 1,
+                        "cleared": 1,
+                        "unchanged": 0,
+                        "rejected": 1,
+                        "unknown": 0,
+                        "notProcessed": 0
+                      },
+                      "rejectedByReason": {
+                        "EMPLOYEE_EMAIL_REQUIRED": 0,
+                        "MANAGER_EMAIL_REQUIRED": 0,
+                        "MALFORMED_ROW": 0,
+                        "EMPLOYEE_NOT_FOUND": 0,
+                        "MANAGER_NOT_FOUND": 1,
+                        "EMPLOYEE_AMBIGUOUS": 0,
+                        "MANAGER_AMBIGUOUS": 0,
+                        "CONFLICTING_MANAGERS_FOR_EMPLOYEE": 0,
+                        "DUPLICATE_ASSIGNMENT": 0,
+                        "SELF_MANAGER": 0,
+                        "UPDATE_FAILED": 0
+                      },
+                      "problemRows": [
+                        {
+                          "employeeEmail": "casey@example.com",
+                          "managerEmail": "alex@example.com",
+                          "status": "REJECTED",
+                          "reasonCode": "MANAGER_NOT_FOUND"
+                        }
+                      ],
+                      "hasTruncatedProblemRows": false
+                    }
+                  }
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "description": "Present when returning a CSV attachment.",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "attachment; filename=\"manager-import-report.csv\""
+              }
+            }
+          },
+          "400": {
+            "description": "The multipart file is missing or malformed."
+          },
+          "403": {
+            "description": "The caller cannot manage people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboundError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Reporting manager data is not available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboundError"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboundError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The CSV exceeds 5 MiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid manager import CSV.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboundError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Set or clear reporting managers from a multipart CSV file with employeeEmail and\nmanagerEmail columns. To clear an assignment, put the literal null in the\nmanagerEmail cell. Blank or missing managerEmail cells are rejected. The file must be text/csv, at most 5 MiB (5,242,880 bytes), and contain no more\nthan 10,000 data rows. Requires the vanta-api.all:write OAuth scope and access to\nmanage people. The endpoint is available for organizations with reporting manager data enabled.\n\nReturns a JSON summary by default. Send Accept: text/csv on the initial request to\ndownload every row's outcome in input order. Cleared assignments are counted\nseparately in JSON and have status CLEARED in the CSV. Repeating a\nsuccessful import without intervening changes reports saved rows as UNCHANGED.\nA timeout or lost response can leave some rows saved without returning their outcome.",
+        "summary": "Import reporting managers",
+        "tags": [
+          "People"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/people/mark-as-not-people": {

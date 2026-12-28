@@ -254,6 +254,13 @@ export async function experimentalRequest<
         : typeof error === "string"
           ? error
           : JSON.stringify(error, null, 2);
+    // A missing record is a valid response from an available endpoint.
+    if (
+      result.response.status === 404 &&
+      /\bwith id\b[\s\S]*\bnot found\b/i.test(details)
+    ) {
+      return result;
+    }
     const outcome = [404, 405, 410].includes(result.response.status)
       ? "is unavailable"
       : "failed";
