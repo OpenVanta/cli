@@ -3,6 +3,7 @@ import {
   listPeople,
   getPerson,
   updatePerson,
+  importReportingManagers,
   markAsNotPeople,
   markAsPeople,
   offboardPeople,
@@ -17,13 +18,16 @@ import type {
   OffboardPeopleData,
   SetLeaveForPersonData,
 } from "../generated/types.gen.js";
+import { printResponse } from "../output.js";
 import {
   addJsonFileOptions,
   addPaginationOptions,
   collectString,
   paginationQuery,
+  readBinaryFile,
   readJSONPayload,
   runSdk,
+  withClient,
   type GetFlags,
 } from "./helpers.js";
 
@@ -153,6 +157,26 @@ export function registerPeopleCommand(
       updatePerson({ client: api.client, path: { personId: opts.id }, body }),
     );
   });
+
+  people
+    .command("import-reporting-managers")
+    .description("Import reporting managers")
+    .requiredOption(
+      "--file <path>",
+      "CSV file with employeeEmail and managerEmail columns (up to 5 MiB and 10,000 rows)",
+    )
+    .action(async (opts: { file: string }) => {
+      const file = await readBinaryFile(opts.file);
+      await withClient(getFlags, async (api, flags) => {
+        const result = await importReportingManagers({
+          client: api.client,
+          body: { file },
+        });
+        if (result.error) throw result.error;
+        printResponse(result.data, flags);
+        if (result.data?.status === "FAILED") process.exitCode = 1;
+      });
+    });
 
   addJsonFileOptions(
     people
