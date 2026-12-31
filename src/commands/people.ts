@@ -18,7 +18,6 @@ import type {
   OffboardPeopleData,
   SetLeaveForPersonData,
 } from "../generated/types.gen.js";
-import { printResponse } from "../output.js";
 import {
   addJsonFileOptions,
   addPaginationOptions,
@@ -27,7 +26,6 @@ import {
   readBinaryFile,
   readJSONPayload,
   runSdk,
-  withClient,
   type GetFlags,
 } from "./helpers.js";
 
@@ -167,15 +165,9 @@ export function registerPeopleCommand(
     )
     .action(async (opts: { file: string }) => {
       const file = await readBinaryFile(opts.file);
-      await withClient(getFlags, async (api, flags) => {
-        const result = await importReportingManagers({
-          client: api.client,
-          body: { file },
-        });
-        if (result.error) throw result.error;
-        printResponse(result.data, flags);
-        if (result.data?.status === "FAILED") process.exitCode = 1;
-      });
+      await runSdk(getFlags, (api) =>
+        importReportingManagers({ client: api.client, body: { file } }),
+      );
     });
 
   addJsonFileOptions(
