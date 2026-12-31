@@ -5,6 +5,7 @@ import {
   getTestEntities,
   deactivateTestEntity,
   reactivateTestEntity,
+  rerunTest,
 } from "../generated/sdk.gen.js";
 import type {
   ListTestsData,
@@ -152,6 +153,16 @@ export function registerTestsCommand(
           client: api.client,
           path: { testId: opts.id, entityId: opts.entityId },
         }),
+      );
+    });
+
+  tests
+    .command("rerun")
+    .description("Rerun a test")
+    .requiredOption("--id <id>", "Test ID")
+    .action(async (opts: { id: string }) => {
+      await runSdk(getFlags, (api) =>
+        rerunTest({ client: api.client, path: { testId: opts.id } }),
       );
     });
 }

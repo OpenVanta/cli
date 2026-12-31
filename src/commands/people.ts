@@ -3,6 +3,7 @@ import {
   listPeople,
   getPerson,
   updatePerson,
+  importReportingManagers,
   markAsNotPeople,
   markAsPeople,
   offboardPeople,
@@ -22,6 +23,7 @@ import {
   addPaginationOptions,
   collectString,
   paginationQuery,
+  readBinaryFile,
   readJSONPayload,
   runSdk,
   type GetFlags,
@@ -153,6 +155,20 @@ export function registerPeopleCommand(
       updatePerson({ client: api.client, path: { personId: opts.id }, body }),
     );
   });
+
+  people
+    .command("import-reporting-managers")
+    .description("Import reporting managers")
+    .requiredOption(
+      "--file <path>",
+      "CSV file with employeeEmail and managerEmail columns (up to 5 MiB and 10,000 rows)",
+    )
+    .action(async (opts: { file: string }) => {
+      const file = await readBinaryFile(opts.file);
+      await runSdk(getFlags, (api) =>
+        importReportingManagers({ client: api.client, body: { file } }),
+      );
+    });
 
   addJsonFileOptions(
     people
